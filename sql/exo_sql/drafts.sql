@@ -159,13 +159,11 @@ WHERE pp.product_id IS NULL;
 SELECT
     p.id AS purchase_id,
     p.number AS purchase_number,
-    CONCAT(
-            FORMAT(SUM(pp.price * pp.quantity) / 100, 2, 'fr_FR'),
-            '€'
-    ) AS total_commande
+    CONCAT(FORMAT(SUM(pp.price * pp.quantity) / 100, 2, 'fr_FR'),'€') AS total_commande
 FROM purchase p
          LEFT JOIN purchase_product pp ON p.id = pp.purchase_id
-GROUP BY p.id, p.number;
+GROUP BY p.id
+ORDER BY SUM(pp.price * pp.quantity) DESC;
 
 -- 6. Afficher le/les adresses (table address) n'ayant jamais été utilisé (cela peut être 0 !)
 
@@ -177,12 +175,7 @@ WHERE p.address_id IS NULL;
 -- 7. Afficher le/les produits (table product) avec leur image par défaut (table image, colonne is_default)
 
 SELECT
-    p.id AS product_id,
-    p.label AS product_label,
-    p.price AS product_price,
-    i.id AS image_id,
-    i.path AS image_path,
-    i.extension AS image_extension
+    p.*
 FROM product p
          LEFT JOIN image i ON p.id = i.product_id AND i.is_default = 1;
 
@@ -198,25 +191,17 @@ SELECT
     u.email,
     p.number,
     p.created_at,
-    CONCAT_WS(' ', a.last_name, a.first_name, a.line, a.zip_code, a.city) AS address,
+    CONCAT_WS(' ', a.line, a.zip_code, a.city, a.country) AS address,
     CONCAT(
             FORMAT(SUM(pp.price * pp.quantity) / 100, 2, 'fr_FR'),
             '€'
     ) AS total
 FROM purchase p
-         INNER JOIN user u ON p.user_id = u.id
-         INNER JOIN address a ON p.address_id = a.id
+         JOIN user u ON p.user_id = u.id
+         JOIN address a ON p.address_id = a.id
          LEFT JOIN purchase_product pp ON p.id = pp.purchase_id
 GROUP BY
-    p.id,
-    u.email,
-    p.number,
-    p.created_at,
-    a.last_name,
-    a.first_name,
-    a.line,
-    a.zip_code,
-    a.city
+    p.id
 ORDER BY p.created_at DESC;
 
 -- 9. Afficher par marque (table brand) le nombre de produits vendus
@@ -228,11 +213,29 @@ SELECT
 FROM brand b
          LEFT JOIN product p ON b.id = p.brand_id
          LEFT JOIN purchase_product pp ON p.id = pp.product_id
-GROUP BY b.id, b.label
+GROUP BY b.id
 ORDER BY total_produits_vendus DESC;
 
 -- 10. Afficher le ou les produits (table product) les plus vendus. Il faut prendre en compte la quantité...
 
+SELECT product.*, COALESCE(SUM(pp.quantity), 0) AS nbVentes
+FROM product
+         LEFT JOIN purchase_product pp ON pp.product_id = product.id
+GROUP BY product.id
+HAVING nbVentes = (
+    SELECT COALESCE(SUM(pp.quantity), 0) AS nb_product
+    FROM product p
+             LEFT JOIN purchase_product pp ON pp.product_id = p.id
+    GROUP BY p.id
+    ORDER BY `nb_product` DESC
+    LIMIT 1
+    );
 
 -- 11. Compter le nombre d'utilisateur par département (on a le département par les deux premiers chiffres de address.zipCode), un utilisateur qui possède plusieurs adresses compte pour 1 pour chaque adresse
 
+SELECT
+    LEFT(a.zip_code, 2) AS departement,
+    COUNT(a.user_id) AS nombre_utilisateurs
+FROM address a
+    JOIN user u ON a.user_id = u.id
+GROUP BY departement;
