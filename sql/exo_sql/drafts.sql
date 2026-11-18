@@ -239,3 +239,5 @@ SELECT
 FROM address a
     JOIN user u ON a.user_id = u.id
 GROUP BY departement;
+
+
