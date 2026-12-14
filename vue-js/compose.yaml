@@ -1,0 +1,9 @@
+services:
+  node:
+    image: node:24
+    working_dir: /home/node/app
+    user: root
+    volumes:
+      - ./:/home/node/app
+    stdin_open: true
+    tty: true
