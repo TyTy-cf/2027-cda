@@ -1,0 +1,10 @@
+
+import type { IRessources } from './IRessources'
+
+export interface IListe {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: Array<IRessources>;
+
+}

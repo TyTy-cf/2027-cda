@@ -1,0 +1,10 @@
+import type { IRessources } from './IRessources'
+
+export interface IPokedex {
+  id: number;
+  name: string;
+  pokemon_entries: Array<{
+    entry_number: number;
+    pokemon_species: IRessources;
+  }>;
+}
