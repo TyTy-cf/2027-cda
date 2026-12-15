@@ -1,0 +1,40 @@
+.loader {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: calc(100dvh - 4rem);
+}
+
+.capture-ball {
+  z-index: 1;
+}
+
+.loader::after {
+  content: '';
+  width: 68px;
+  height: 9px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #19253c33;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .capture-ball,
+  .loader::after {
+    animation: rock 650ms ease-in-out infinite alternate;
+  }
+
+  .capture-ball {
+    --tilt: 24deg;
+    transform-origin: center;
+  }
+}
+
+@keyframes rock {
+  from {
+    transform: translateX(-18px) rotate(calc(-1 * var(--tilt, 0deg)));
+  }
+  to {
+    transform: translateX(18px) rotate(var(--tilt, 0deg));
+  }
+}

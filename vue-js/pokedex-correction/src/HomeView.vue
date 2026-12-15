@@ -58,7 +58,10 @@ export default defineComponent({
 
 <template>
   <h1>Pokédex Gen 1</h1>
-  <p v-if="loading" role="status">Chargement des Pokémon…</p>
+  <div v-if="loading" class="loader" role="status">
+    <span class="visually-hidden">Chargement des Pokémon…</span>
+    <img class="capture-ball" src="./assets/capture-ball.svg" width="88" height="88" alt="" />
+  </div>
   <p v-else-if="error" role="alert">{{ error }}</p>
   <div v-else class="row">
     <div v-for="pokemon in pokemons" :key="pokemon.id" class="col-12 col-lg-2 mb-3">
@@ -66,3 +69,5 @@ export default defineComponent({
     </div>
   </div>
 </template>
+
+<style scoped src="./style/loader.css"></style>
