@@ -11,7 +11,16 @@ import {
 } from 'vue'
 import type { IPagination } from './Interfaces/IPagination'
 import type { IPokemon } from './Interfaces/IPokemon'
-import { api, limit, loadPage, loadPokemon, request } from './catalog'
+import {
+  api,
+  isNational,
+  pageNumber,
+  pageUrl,
+  loadIndex,
+  loadPage,
+  loadPokemon,
+  request,
+} from './catalog'
 import { provideTeam } from './composables/useTeam'
 import MyTeam from './components/MyTeam.vue'
 import PokemonDetails from './components/PokemonDetails.vue'
@@ -23,7 +32,7 @@ provideTeam()
 
 const artworkGeneration = ref(0)
 const shiny = ref(false)
-const first = api + 'pokemon?limit=' + limit
+const first = pageUrl('', 1)
 const dex = ref('')
 const choices = shallowRef<IPagination>()
 const page = shallowRef<IPagination>()
@@ -44,7 +53,7 @@ watch([searching, page, retrySearch], async ([active, current], _, onCleanup) =>
   })
   searchError.value = false
   try {
-    const index = await loadPage(dex.value, api + 'pokemon?limit=' + current.count, current.count)
+    const index = await loadIndex(dex.value)
     if (!cancelled) searchIndex.value = index
   } catch {
     if (!cancelled) searchError.value = true
@@ -88,8 +97,11 @@ async function navigate(url: string | null, selected = dex.value) {
     details.value = {}
     if (selected !== dex.value) searchIndex.value = undefined
     searchError.value = false
+    const changingPage = !!page.value && dex.value === selected
     page.value = result
     offset.value = Number(new URL(url).searchParams.get('offset'))
+    if (isNational(selected) && changingPage)
+      artworkGeneration.value = pageNumber(selected, offset.value)
     dex.value = selected
     window.scrollTo(0, 0)
   } catch {

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { api, limit } from '../catalog'
-import { generations } from '../battle'
+import { isNational, pageCount, pageNumber, pageUrl } from '../catalog'
 import type { IPagination } from '../Interfaces/IPagination'
 
 import { useTeam, teamLimit } from '../composables/useTeam'
@@ -23,20 +22,19 @@ const emit = defineEmits<{
   selectDex: [url: string]
 }>()
 
-const currentPage = computed(() => Math.floor(props.offset / limit) + 1)
+const currentPage = computed(() => pageNumber(props.dex, props.offset))
 const pages = computed(() => {
-  const total = Math.ceil((props.page?.count ?? 0) / limit)
+  const total = pageCount(props.dex, props.page?.count ?? 0)
   const first = Math.max(1, Math.min(currentPage.value - 4, total - 8))
   return Array.from({ length: Math.min(9, total) }, (_, i) => first + i)
 })
 
 function goToPage(number: number) {
-  if (number <= generations.length) generation.value = number
-  if (number === currentPage.value) return
-  const url = new URL(props.dex || api + 'pokemon')
-  url.searchParams.set('offset', String((number - 1) * limit))
-  url.searchParams.set('limit', String(limit))
-  emit('navigate', url.href)
+  if (number === currentPage.value) {
+    if (isNational(props.dex)) generation.value = number
+    return
+  }
+  emit('navigate', pageUrl(props.dex, number))
 }
 
 function changeDex(event: Event) {
