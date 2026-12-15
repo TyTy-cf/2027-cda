@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { api, limit } from '../catalog'
 import type { IPagination } from '../Interfaces/IPagination'
 
+import GenerationSelect from './GenerationSelect.vue'
+const generation = defineModel<number>('generation', { required: true })
 const props = defineProps<{
   dex: string
   choices?: IPagination
@@ -15,6 +19,21 @@ const emit = defineEmits<{
   selectDex: [url: string]
 }>()
 
+const currentPage = computed(() => Math.floor(props.offset / limit) + 1)
+const pages = computed(() => {
+  const total = Math.ceil((props.page?.count ?? 0) / limit)
+  const first = Math.max(1, Math.min(currentPage.value - 4, total - 8))
+  return Array.from({ length: Math.min(9, total) }, (_, i) => first + i)
+})
+
+function goToPage(number: number) {
+  if (number === currentPage.value) return
+  const url = new URL(props.dex || api + 'pokemon')
+  url.searchParams.set('offset', String((number - 1) * limit))
+  url.searchParams.set('limit', String(limit))
+  emit('navigate', url.href)
+}
+
 function changeDex(event: Event) {
   const select = event.target as HTMLSelectElement
   const selected = select.value
@@ -24,7 +43,7 @@ function changeDex(event: Event) {
 </script>
 
 <template>
-  <div class="d-flex align-items-center justify-content-between mb-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
     <div>
       <div class="label">
         <select aria-label="Pokédex" :disabled="busy" :value="dex" @change="changeDex">
@@ -38,15 +57,30 @@ function changeDex(event: Event) {
         Pokémon <small>{{ count }}</small>
       </h2>
     </div>
-    <button type="button" :aria-pressed="shiny" @click="shiny = !shiny">
-      <span aria-hidden="true">✦</span> Shiny
-    </button>
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      <GenerationSelect artwork v-model="generation" />
+      <button type="button" :aria-pressed="shiny" @click="shiny = !shiny">
+        <span aria-hidden="true">✦</span> Shiny
+      </button>
+    </div>
   </div>
   <slot />
   <nav v-if="page" aria-label="Pokémon pages">
     <button :disabled="busy || !page.previous" @click="emit('navigate', page.previous)">
       ← Previous
     </button>
+    <div v-if="pages.length > 1" class="page-buttons">
+      <button
+        v-for="number in pages"
+        :key="number"
+        :disabled="busy"
+        :aria-label="'Page ' + number"
+        :aria-current="number === currentPage ? 'page' : undefined"
+        @click="goToPage(number)"
+      >
+        {{ number }}
+      </button>
+    </div>
     <span aria-live="polite"
       >{{ offset + (page.results.length ? 1 : 0) }}–{{ offset + page.results.length }} /
       {{ page.count }}</span

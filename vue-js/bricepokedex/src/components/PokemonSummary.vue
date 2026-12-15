@@ -1,20 +1,48 @@
 <script setup lang="ts">
 import type { IPokemon } from '../Interfaces/IPokemon'
-defineProps<{ pokemon: IPokemon }>()
+import { games, generations } from '../battle'
+import { computed, ref, watch } from 'vue'
+const props = defineProps<{ pokemon: IPokemon; generation?: number }>()
+const sprites = computed(() => {
+  if (!props.generation) return
+  const key = 'generation-' + generations[props.generation - 1]?.toLowerCase()
+  const available = props.pokemon.sprites.versions?.[key]
+  if (!available) return
+  const preferred = games[props.generation] ?? []
+  return [...preferred, ...Object.keys(available)]
+    .filter((game) => game !== 'icons')
+    .map((game) => available[game])
+    .find((pair) => pair?.front_default)
+})
+const official = computed(() => props.pokemon.sprites.other['official-artwork'])
+const normal = ref<string>()
+const shiny = ref<string>()
+watch(
+  () => [sprites.value, official.value] as const,
+  ([sprites, art]) => {
+    normal.value = sprites?.front_default ?? art.front_default ?? undefined
+    shiny.value = sprites?.front_shiny ?? art.front_shiny ?? undefined
+  },
+  { immediate: true },
+)
 </script>
 <template>
   <div class="screen" :class="pokemon.types[0]">
     <span class="number">#{{ String(pokemon.id).padStart(3, '0') }}</span>
     <img
+      @error="normal = official.front_default ?? undefined"
       class="default-sprite"
-      :class="{ fallback: !pokemon.sprites.other['official-artwork'].front_shiny }"
-      :src="pokemon.sprites.other['official-artwork'].front_default ?? undefined"
+      :class="{ fallback: !shiny }"
+      :src="normal"
       :alt="pokemon.name"
     />
     <img
-      v-if="pokemon.sprites.other['official-artwork'].front_shiny"
+      @error="
+        shiny = shiny === official.front_shiny ? undefined : (official.front_shiny ?? undefined)
+      "
+      v-if="shiny"
       class="shiny-sprite"
-      :src="pokemon.sprites.other['official-artwork'].front_shiny"
+      :src="shiny"
       :alt="`Shiny ${pokemon.name}`"
     />
   </div>

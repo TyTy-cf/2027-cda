@@ -16,6 +16,7 @@ import PokemonCard from './components/PokemonCard.vue'
 import PokedexNavbar from './components/PokedexNavbar.vue'
 import { samples } from './samples'
 
+const artworkGeneration = ref(0)
 const shiny = ref(false)
 const first = api + 'pokemon?limit=' + limit
 const dex = ref('')
@@ -158,6 +159,7 @@ onUnmounted(() => {
       />
       <div v-show="!selectedId">
         <PokedexNavbar
+          v-model:generation="artworkGeneration"
           v-model:shiny="shiny"
           :dex="dex"
           :choices="choices"
@@ -187,7 +189,12 @@ onUnmounted(() => {
             :data-url="url"
             class="col-6 col-md-4 col-xl-2"
           >
-            <PokemonCard :name="name" :pokemon="pokemon" @retry="fetchCard(url)" />
+            <PokemonCard
+              :generation="artworkGeneration"
+              :name="name"
+              :pokemon="pokemon"
+              @retry="fetchCard(url)"
+            />
           </div>
         </div>
       </div>

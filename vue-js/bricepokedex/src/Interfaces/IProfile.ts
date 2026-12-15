@@ -12,8 +12,9 @@ export interface ISpecies {
   evolution_chain: { url: string } | null
 }
 export interface IAbilityInfo {
+  generation: Resource
   effect_entries: { language: Resource; short_effect: string }[]
-  flavor_text_entries: { language: Resource; flavor_text: string }[]
+  flavor_text_entries: { language: Resource; version_group: Resource; flavor_text: string }[]
 }
 export interface IRelations {
   double_damage_from: Resource[]

@@ -18,5 +18,10 @@ export interface IPokemon {
   weight: number
   abilities: IAbility[]
   sprites: ISprites
+  past_stats?: { generation: INamedResource; stats: IStats[] }[]
+  past_abilities?: {
+    generation: INamedResource
+    abilities: { slot: number; is_hidden: boolean; ability: INamedResource | null }[]
+  }[]
   stats: IStats[]
 }

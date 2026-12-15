@@ -87,45 +87,6 @@
     font-size: 0.85rem;
     color: #43556b;
   }
-  .stat {
-    display: grid;
-    grid-template-columns: 4.7rem 1fr 2rem;
-    align-items: center;
-    gap: 0.5rem;
-    text-transform: capitalize;
-    font-size: 0.88rem;
-    font-weight: 600;
-  }
-  .stat strong {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-  .track {
-    height: 12px;
-    background: #e6edf4;
-    border-radius: 10px;
-    overflow: hidden;
-  }
-  .track div {
-    height: 100%;
-    background: #167cbc;
-    border-radius: inherit;
-  }
-  .stat:nth-child(2) .track div {
-    background: #da354e;
-  }
-  .stat:nth-child(3) .track div {
-    background: #e67e24;
-  }
-  .stat:nth-child(4) .track div {
-    background: #c49910;
-  }
-  .stat:nth-child(6) .track div {
-    background: #158461;
-  }
-  .stat:nth-child(7) .track div {
-    background: #8955ba;
-  }
   .matchup {
     display: flex;
     align-items: center;
@@ -190,6 +151,22 @@
   @media (max-width: 480px) {
     .moves {
       grid-template-columns: 1fr;
+    }
+  }
+}
+.pokemon-details {
+  .art-toggle {
+    display: block;
+    margin: 0.85rem auto 0;
+    font-size: 0.8rem;
+    padding: 4px 12px;
+    box-shadow: 0 2px var(--ink);
+  }
+  @media (max-width: 420px) {
+    .profile-toolbar button,
+    .profile-toolbar select {
+      font-size: 0.8rem;
+      padding: 7px;
     }
   }
 }

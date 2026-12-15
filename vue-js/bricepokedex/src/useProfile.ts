@@ -1,11 +1,12 @@
-import { computed, onUnmounted, ref, shallowRef } from 'vue'
+import { computed, watch, type Ref, onUnmounted, ref, shallowRef } from 'vue'
+import { games } from './battle'
 import { api, request } from './catalog'
 import type { IPokemon } from './Interfaces/IPokemon'
 import type { IAbilityInfo, IEvolution, IRelations, ISpecies } from './Interfaces/IProfile'
 
-export function useProfile(pokemon: IPokemon) {
+export function useProfile(pokemon: IPokemon, generation: Ref<number>) {
   const species = shallowRef<ISpecies>()
-  const effects = ref<Record<string, string>>({})
+  const abilities = shallowRef<Record<string, IAbilityInfo>>({})
   const stages = ref<IEvolution[][]>([])
   const damage = ref<Record<string, number>>({})
   const busy = ref(false)
@@ -55,12 +56,13 @@ export function useProfile(pokemon: IPokemon) {
   async function load() {
     busy.value = true
     failed.value = false
-    const tasks = pokemon.abilities.map(async ({ ability }) => {
-      const data = await get<IAbilityInfo>(ability.url)
-      effects.value[ability.name] =
-        data.effect_entries.find((e) => e.language.name === 'en')?.short_effect ??
-        data.flavor_text_entries.filter((e) => e.language.name === 'en').at(-1)?.flavor_text ??
-        ''
+    const urls = new Set(pokemon.abilities.map(({ ability }) => ability.url))
+    for (const history of pokemon.past_abilities ?? []) {
+      for (const { ability } of history.abilities) if (ability) urls.add(ability.url)
+    }
+    const tasks = Array.from(urls, async (url) => {
+      const data = await get<IAbilityInfo>(url)
+      abilities.value = { ...abilities.value, [url]: data }
     })
     const results = await Promise.allSettled([loadSpecies(), loadTypes(), ...tasks])
     failed.value = results.some((result) => result.status === 'rejected')
@@ -68,13 +70,13 @@ export function useProfile(pokemon: IPokemon) {
   }
   load()
 
-  const entries = computed(
-    () =>
-      species.value?.flavor_text_entries
-        .filter((e) => e.language.name === 'en')
-        .slice()
-        .reverse() ?? [],
-  )
+  const groups = computed(() => games[generation.value] ?? [])
+  const entries = computed(() => {
+    const english = species.value?.flavor_text_entries.filter((e) => e.language.name === 'en') ?? []
+    return groups.value.flatMap((group) =>
+      english.filter((e) => ('-' + group + '-').includes('-' + e.version.name + '-')),
+    )
+  })
   const moves = new Map<string, { name: string; level: number }[]>()
   for (const { move, version_group_details } of pokemon.moves ?? []) {
     for (const info of version_group_details) {
@@ -85,15 +87,22 @@ export function useProfile(pokemon: IPokemon) {
       moves.set(version, list)
     }
   }
-  const versions = [...moves.keys()].reverse()
-  const version = ref(moves.has('scarlet-violet') ? 'scarlet-violet' : versions[0])
+  const versions = computed(() => groups.value.filter((game) => moves.has(game)))
+  const version = ref<string>()
+  watch(
+    versions,
+    (list) => {
+      version.value = list[0]
+    },
+    { immediate: true },
+  )
   const learnset = computed(() =>
     [...(moves.get(version.value ?? '') ?? [])].sort((a, b) => a.level - b.level),
   )
   return {
     species,
     entries,
-    effects,
+    abilities,
     stages,
     damage,
     busy,

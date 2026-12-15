@@ -1,0 +1,83 @@
+.pokemon-details .battle {
+  .stat-table {
+    --columns: 4.1rem 2.2rem minmax(1.5rem, 1fr) 4.8rem;
+  }
+  .early {
+    --columns: 4.1rem 2.2rem 1fr;
+  }
+  .stat {
+    display: grid;
+    grid-template-columns: var(--columns);
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0;
+    text-transform: capitalize;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat.label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+  }
+  .stat select {
+    padding: 0.18rem;
+    font-size: 0.78rem;
+  }
+  .stat strong,
+  .range {
+    text-align: right;
+  }
+  .range {
+    font-size: 0.8rem;
+    color: #43556b;
+  }
+  .track {
+    height: 11px;
+    background: #e6edf4;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .track div {
+    height: 100%;
+    background: #167cbc;
+    border-radius: inherit;
+  }
+  [data-stat='hp'] .track div {
+    background: #da354e;
+  }
+  [data-stat='attack'] .track div {
+    background: #e67e24;
+  }
+  [data-stat='defense'] .track div {
+    background: #c49910;
+  }
+  [data-stat='special-defense'] .track div {
+    background: #158461;
+  }
+  [data-stat='speed'] .track div {
+    background: #8955ba;
+  }
+  summary {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #43556b;
+  }
+  .ability + .ability {
+    border-top: 1px solid var(--line);
+    padding-top: 0.75rem;
+  }
+  .ability .label {
+    background: #e7f2ff;
+    color: #254f7e;
+    padding: 0.15rem 0.5rem;
+    border-radius: 1rem;
+  }
+  .ability .hidden {
+    background: #f1e8ff;
+    color: #643690;
+  }
+  .ability p {
+    margin-top: 0.25rem;
+  }
+}

@@ -1,14 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import GenerationSelect from './GenerationSelect.vue'
+import { generations, generationNumber } from '../battle'
+import { computed, ref, watch } from 'vue'
 import type { IPokemon } from '../Interfaces/IPokemon'
 import { useProfile } from '../useProfile'
+import PokemonBattle from './PokemonBattle.vue'
 import PokemonSummary from './PokemonSummary.vue'
 
+const shiny = defineModel<boolean>('shiny', { required: true })
+const emit = defineEmits<{ back: [] }>()
+
+const official = ref(false)
 const { pokemon } = defineProps<{ pokemon: IPokemon }>()
+const generation = ref(generations.length)
 const {
   species,
   entries,
-  effects,
+  abilities,
   stages,
   damage,
   busy,
@@ -17,15 +25,23 @@ const {
   versions,
   version,
   learnset,
-} = useProfile(pokemon)
+} = useProfile(pokemon, generation)
 const entry = ref(0)
+watch(generation, () => {
+  entry.value = 0
+})
+const minimum = computed(() => {
+  if (!pokemon.past_stats || !pokemon.past_abilities) return generations.length
+  return generationNumber(species.value?.generation.name ?? '') || generations.length
+})
+watch(
+  minimum,
+  (first) => {
+    generation.value = Math.max(first, generation.value)
+  },
+  { immediate: true },
+)
 const classic = ref(false)
-const statNames: Record<string, string> = {
-  hp: 'HP',
-  'special-attack': 'Sp. Atk',
-  'special-defense': 'Sp. Def',
-}
-const total = pokemon.stats.reduce((sum, s) => sum + s.base_stat, 0)
 const pretty = (text: string) => text.replaceAll('-', ' ')
 function speciesId(url: string) {
   return url.split('/').filter(Boolean).at(-1)
@@ -36,9 +52,22 @@ function openSpecies(url: string) {
 </script>
 
 <template>
+  <div class="profile-toolbar d-flex align-items-center gap-2 mb-4">
+    <button class="me-auto" @click="emit('back')">← Pokédex</button>
+    <GenerationSelect v-model="generation" :minimum="minimum" />
+    <button :aria-pressed="shiny" @click="shiny = !shiny">✦ Shiny</button>
+  </div>
   <div class="profile-grid">
     <article class="card portrait">
-      <PokemonSummary :pokemon="pokemon">
+      <PokemonSummary :pokemon="pokemon" :generation="official ? undefined : generation">
+        <button
+          v-if="pokemon.sprites.versions"
+          class="art-toggle"
+          :aria-pressed="official"
+          @click="official = !official"
+        >
+          {{ official ? 'Show game sprite' : 'Show official artwork' }}
+        </button>
         <div class="label mt-2">
           {{ species?.genera.find((g) => g.language.name === 'en')?.genus }}
         </div>
@@ -119,31 +148,6 @@ function openSpecies(url: string) {
           </template>
         </dl>
       </section>
-      <section class="card panel">
-        <h3>Abilities</h3>
-        <div
-          class="ability"
-          v-for="{ ability, is_hidden } in pokemon.abilities"
-          :key="ability.name"
-        >
-          <strong class="text-capitalize">{{ pretty(ability.name) }}</strong>
-          <span v-if="is_hidden" class="label ms-2">Hidden</span>
-          <p v-if="effects[ability.name]">{{ effects[ability.name] }}</p>
-        </div>
-      </section>
-    </div>
-    <div class="stack">
-      <section class="card panel">
-        <div class="panel-heading">
-          <h3>Base stats</h3>
-          <span class="label">Total {{ total }}</span>
-        </div>
-        <div class="stat" v-for="{ stat, base_stat } in pokemon.stats" :key="stat.name">
-          <span>{{ statNames[stat.name] ?? stat.name }}</span>
-          <div class="track"><div :style="{ width: (base_stat / 255) * 100 + '%' }"></div></div>
-          <strong>{{ base_stat }}</strong>
-        </div>
-      </section>
       <section v-if="Object.keys(damage).length" class="card panel">
         <h3>Incoming damage</h3>
         <template v-for="factor in [4, 2, 0.5, 0.25, 0]" :key="factor">
@@ -161,6 +165,12 @@ function openSpecies(url: string) {
         <p class="note">Based on typing alone. Other types deal normal damage.</p>
       </section>
     </div>
+    <PokemonBattle
+      :pokemon="pokemon"
+      :abilities="abilities"
+      :generation="generation"
+      :busy="busy"
+    />
   </div>
   <p v-if="busy" role="status" class="mt-4">Loading Pokédex data…</p>
   <p v-if="failed" role="alert" class="mt-4">
@@ -191,8 +201,9 @@ function openSpecies(url: string) {
     </div>
     <ul class="moves">
       <li v-for="move in learnset" :key="move.name + move.level">
-        <span class="label">{{ move.level ? 'Lv. ' + move.level : 'Evo.' }}</span
-        >{{ pretty(move.name) }}
+        <span class="label">{{ move.level ? 'Lv. ' + move.level : 'Evo.' }}</span>{{
+          pretty(move.name)
+        }}
       </li>
     </ul>
   </section>

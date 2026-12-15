@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { IPokemon } from '../Interfaces/IPokemon'
 import PokemonSummary from './PokemonSummary.vue'
-defineProps<{ name: string; pokemon: IPokemon | null | undefined }>()
+defineProps<{ generation: number; name: string; pokemon: IPokemon | null | undefined }>()
 const emit = defineEmits<{ retry: [] }>()
 </script>
 
@@ -17,6 +17,6 @@ const emit = defineEmits<{ retry: [] }>()
     :href="`#/pokemon/${pokemon.id}`"
     :aria-label="pokemon.name"
   >
-    <PokemonSummary :pokemon="pokemon" />
+    <PokemonSummary :generation="generation" :pokemon="pokemon" />
   </a>
 </template>
