@@ -42,16 +42,29 @@
     bottom: 1%;
     filter: drop-shadow(0 6px 3px #16283b33);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .screen {
+      transition: background-color 250ms ease;
+    }
+    .screen img {
+      transition:
+        opacity 250ms ease,
+        visibility 250ms;
+    }
+  }
   .shiny-sprite {
+    opacity: 0;
     visibility: hidden;
   }
   .alternate .screen.has-shiny,
   a.card:is(:hover, :focus-visible) .screen.has-shiny {
     --tint: #ffedab;
     .default-sprite {
+      opacity: 0;
       visibility: hidden;
     }
     .shiny-sprite {
+      opacity: 1;
       visibility: visible;
     }
   }

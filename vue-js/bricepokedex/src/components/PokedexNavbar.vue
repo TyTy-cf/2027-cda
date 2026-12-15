@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { api, limit } from '../catalog'
+import { generations } from '../battle'
 import type { IPagination } from '../Interfaces/IPagination'
 
 import { useTeam, teamLimit } from '../composables/useTeam'
@@ -29,6 +30,7 @@ const pages = computed(() => {
 })
 
 function goToPage(number: number) {
+  if (number <= generations.length) generation.value = number
   if (number === currentPage.value) return
   const url = new URL(props.dex || api + 'pokemon')
   url.searchParams.set('offset', String((number - 1) * limit))
