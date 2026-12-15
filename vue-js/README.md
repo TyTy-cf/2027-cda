@@ -79,3 +79,65 @@ Afficher une liste de Pokémon sans appel à l'API, en utilisant les directives 
 - Désactiver un bouton « Tout relâcher » tant qu'aucun Pokémon n'est capturé
 
 ---
+
+# 4. La page d'accueil : la première génération
+
+## Objectif
+
+Afficher les 151 Pokémon de la première génération depuis l'API, avec des composants écrits en **Options API**.
+
+### Charger les données
+
+- Au démarrage du composant, récupérer les 151 premiers Pokémon depuis l'API
+- La page d'accueil ne doit effectuer **qu'une seule requête**
+- Gérer les trois états : chargement, erreur, données reçues
+- Typer la réponse avec vos interfaces
+
+### Découper en composants
+
+- Créer un composant `HomeView` qui contient toute la page d'accueil ; `App.vue` ne fait plus que l'afficher
+- Créer un composant `PokemonCard` qui affiche un seul Pokémon : numéro, nom et image
+- `PokemonCard` reçoit le Pokémon à afficher par une prop typée et obligatoire
+- `HomeView` affiche une `PokemonCard` par Pokémon
+
+### Rechercher et filtrer
+
+- Filtrer la liste en fonction du texte saisi dans le champ de recherche, sans tenir compte des majuscules
+- Afficher le nombre de résultats correspondant à la recherche
+- Afficher un message quand aucun Pokémon ne correspond
+
+### Capturer
+
+- Ajouter un bouton « Capturer » dans `PokemonCard`
+- Au clic, la carte prévient son parent ; c'est `HomeView` qui tient la liste des Pokémon capturés
+- Afficher le nombre de Pokémon capturés en haut de la page
+- Conserver les Pokémon capturés après un rechargement de la page
+
+---
+
+# 5. Pour aller plus loin : les Pokédex
+
+## Objectif
+
+Mettre en place une relation parent-enfant : un composant parent affiche des boutons, et chaque bouton affiche le Pokédex correspondant. Tout est écrit en **Options API**.
+
+### Le composant enfant
+
+- Créer un composant `PokedexList` qui reçoit en prop le nom d'un Pokédex
+- Il charge les entrées de ce Pokédex depuis l'API et les affiche : numéro dans le Pokédex et nom du Pokémon
+- Il gère les états de chargement et d'erreur
+- Quand la prop change, il recharge les données du nouveau Pokédex
+
+### Le composant parent
+
+- Créer un composant `PokedexSelector` qui affiche un bouton par Pokédex, pour au moins trois Pokédex régionaux de votre choix
+- Au clic sur un bouton, le parent affiche `PokedexList` avec le bon Pokédex
+- Le bouton du Pokédex affiché est mis en évidence
+- Aucun Pokédex n'est affiché tant qu'aucun bouton n'a été cliqué : afficher un message à la place
+
+### Compléter
+
+- `PokedexList` prévient son parent du nombre d'entrées chargées ; le parent affiche ce nombre à côté du titre du Pokédex
+- Afficher `PokedexSelector` sous la liste de la page d'accueil
+
+---
