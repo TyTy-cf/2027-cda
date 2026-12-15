@@ -1,7 +1,0 @@
-import type { IRessources } from './IRessources'
-
-export interface IPokemonSpecies {
-    id: number;
-    name: string;
-    
-}
