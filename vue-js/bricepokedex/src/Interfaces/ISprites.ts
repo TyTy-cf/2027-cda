@@ -1,8 +1,8 @@
 export interface ISprites {
   other: {
     'official-artwork': {
-      front_shiny: string
-      front_default: string
+      front_shiny: string | null
+      front_default: string | null
     }
   }
 }

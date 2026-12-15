@@ -1,0 +1,36 @@
+:where(#app) {
+  .water,
+  .ice {
+    --accent: #1665ab;
+    --tint: #cbeaff;
+  }
+  .electric {
+    --accent: #956100;
+    --tint: #ffedab;
+  }
+  .bug,
+  .ground {
+    --accent: #65711e;
+    --tint: #e5efbe;
+  }
+  .fairy,
+  .psychic {
+    --accent: #ad366b;
+    --tint: #ffd9e8;
+  }
+
+  .grass {
+    --accent: #158461;
+    --tint: #c2f2dc;
+  }
+  .fire {
+    --accent: #c6441a;
+    --tint: #ffdbc3;
+  }
+  .poison {
+    --accent: #8e46ad;
+  }
+  .flying {
+    --accent: #5266b4;
+  }
+}

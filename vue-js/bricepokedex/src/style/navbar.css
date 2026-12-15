@@ -1,0 +1,32 @@
+:where(#app) {
+  select {
+    max-width: 48vw;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-transform: capitalize;
+    font-weight: bold;
+  }
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 10px 0;
+    background: var(--dex-background);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    font-weight: bold;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @media (max-width: 480px) {
+    nav button {
+      padding: 5px 8px;
+    }
+    nav {
+      font-size: 0.8rem;
+    }
+  }
+}

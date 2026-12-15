@@ -1,0 +1,44 @@
+:where(#app) {
+  .dex {
+    --ink: #1b2b40;
+    min-height: 100vh;
+    color: var(--ink);
+    --dex-background: radial-gradient(#cfd9e3 1px, transparent 1px) 0 0 / 16px 16px fixed #eff4f8;
+    background: var(--dex-background);
+  }
+  .label,
+  .number,
+  small {
+    font: bold 0.72rem/1.5 monospace;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #53647a;
+  }
+  small,
+  .number {
+    vertical-align: middle;
+    border-radius: 8px;
+    padding: 4px 9px;
+    background: var(--ink);
+    color: white;
+  }
+  button,
+  .card {
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 4px var(--ink);
+    background: white;
+    color: var(--ink);
+  }
+  button {
+    padding: 7px 16px;
+    font-weight: 750;
+  }
+  button:hover,
+  button[aria-pressed='true'] {
+    background: #ffe168;
+  }
+  button:disabled {
+    opacity: 0.45;
+  }
+}

@@ -1,9 +1,14 @@
+import type { IMove } from './IProfile'
+import type { INamedResource } from './INamedResource'
 import type { IAbility } from './IAbility'
 import type { ISprites } from './ISprites'
 import type { IStats } from './IStats'
 
 export interface IPokemon {
   id: number
+  species?: INamedResource
+  cries?: { latest: string | null; legacy: string | null }
+  moves?: IMove[]
   name: string
   types: string[]
   base_experience: number

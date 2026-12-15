@@ -1,0 +1,195 @@
+.pokemon-details {
+  --line: #dce5ee;
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.2fr 1fr;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+  .stack {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .portrait h3 {
+    font-size: 1.8rem;
+  }
+  .portrait .type {
+    font-size: 0.9rem;
+    padding: 4px 16px;
+  }
+  .cry {
+    margin-top: auto;
+    padding: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+  audio {
+    width: 100%;
+    display: block;
+    height: 42px;
+  }
+  .panel {
+    padding: clamp(0.85rem, 1.5vw, 1.35rem);
+    gap: 0.9rem;
+  }
+  .panel-heading,
+  .family {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .panel h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .panel select {
+    border: 1px solid #aebacc;
+    border-radius: 8px;
+    padding: 0.3rem;
+    max-width: 100%;
+    font-size: 0.85rem;
+  }
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  dl,
+  .moves {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    background: var(--line);
+    margin: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 0;
+  }
+  dl div,
+  .moves li {
+    background: #f3f7fb;
+    padding: 0.65rem;
+  }
+  dt {
+    font-size: 0.73rem;
+    color: #53647a;
+  }
+  dd {
+    font-size: 0.88rem;
+    margin: 0;
+    font-weight: 700;
+  }
+  .ability p,
+  .note {
+    font-size: 0.85rem;
+    color: #43556b;
+  }
+  .stat {
+    display: grid;
+    grid-template-columns: 4.7rem 1fr 2rem;
+    align-items: center;
+    gap: 0.5rem;
+    text-transform: capitalize;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .stat strong {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    height: 12px;
+    background: #e6edf4;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .track div {
+    height: 100%;
+    background: #167cbc;
+    border-radius: inherit;
+  }
+  .stat:nth-child(2) .track div {
+    background: #da354e;
+  }
+  .stat:nth-child(3) .track div {
+    background: #e67e24;
+  }
+  .stat:nth-child(4) .track div {
+    background: #c49910;
+  }
+  .stat:nth-child(6) .track div {
+    background: #158461;
+  }
+  .stat:nth-child(7) .track div {
+    background: #8955ba;
+  }
+  .matchup {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .matchup strong {
+    min-width: 3rem;
+  }
+  .family {
+    justify-content: space-around;
+    align-items: start;
+  }
+  .family div {
+    display: grid;
+    gap: 0.7rem;
+    text-align: center;
+    padding-bottom: 0.5rem;
+  }
+  .family button {
+    text-transform: capitalize;
+    font-size: 0.9rem;
+  }
+  .family button:disabled {
+    background: var(--ink);
+    color: white;
+    opacity: 1;
+  }
+  .moves li {
+    display: flex;
+    align-items: center;
+    text-transform: capitalize;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .moves .label {
+    min-width: 3.3rem;
+  }
+  @media (max-width: 1199px) {
+    .profile-grid {
+      grid-template-columns: 1fr 1.2fr;
+    }
+    .stack:last-child {
+      grid-column: 1/-1;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 767px) {
+    .profile-grid,
+    .stack:last-child {
+      grid-template-columns: 1fr;
+    }
+    .family {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .moves {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .moves {
+      grid-template-columns: 1fr;
+    }
+  }
+}

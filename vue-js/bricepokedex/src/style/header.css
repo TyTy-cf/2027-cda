@@ -1,0 +1,56 @@
+:where(#app) {
+  header {
+    background: linear-gradient(#fa4052, #dc1936);
+    padding: 21px 0;
+    border-bottom: 5px solid var(--ink);
+    box-shadow:
+      inset 0 -6px #b5112c,
+      0 4px #20324920;
+  }
+  .lens {
+    width: 54px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 5px solid white;
+    box-shadow:
+      0 0 0 3px var(--ink),
+      0 5px #92152e;
+    background: radial-gradient(circle at 32% 26%, white 9%, #78efff 12%, #0099ef 48%, #133995 75%);
+  }
+  h1 {
+    margin: 0;
+    color: white;
+    font-weight: 1000;
+    letter-spacing: -0.05em;
+    text-shadow: 0 3px var(--ink);
+  }
+  .lights {
+    align-self: flex-start;
+    margin-top: 6px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ff8291;
+    box-shadow:
+      0 0 0 2px var(--ink),
+      22px 0 #ffda44,
+      22px 0 0 2px var(--ink),
+      44px 0 #4af8ac,
+      44px 0 0 2px var(--ink);
+  }
+  .speaker {
+    width: 62px;
+    height: 6px;
+    background: var(--ink);
+    border-radius: 6px;
+    box-shadow:
+      0 12px var(--ink),
+      0 -12px var(--ink);
+    transform: skew(-20deg);
+  }
+  @media (max-width: 420px) {
+    .speaker {
+      display: none;
+    }
+  }
+}

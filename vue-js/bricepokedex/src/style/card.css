@@ -1,0 +1,42 @@
+:where(#app) {
+  .placeholder-card {
+    aspect-ratio: 1;
+    padding-bottom: 5rem;
+    box-sizing: content-box;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-transform: capitalize;
+  }
+  .card {
+    --tint: #dce7f3;
+    --accent: #485c78;
+    overflow-wrap: anywhere;
+  }
+  .card {
+    overflow: hidden;
+  }
+  .card:focus-visible {
+    outline: 3px solid #006ec7;
+    outline-offset: 5px;
+  }
+  h3 {
+    font-size: clamp(1rem, 1.5vw, 1.3rem);
+    font-weight: 800;
+  }
+  .type {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    border-radius: 20px;
+    padding: 3px 10px;
+    margin: 0 2px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  @media (max-width: 420px) {
+    .type {
+      padding: 3px 6px;
+    }
+  }
+}

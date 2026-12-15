@@ -1,0 +1,48 @@
+:where(#app) {
+  .card .screen .fallback.default-sprite {
+    visibility: visible;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--tint);
+    border-bottom: 2px solid var(--ink);
+  }
+  .screen::before {
+    content: '';
+    position: absolute;
+    inset: 10%;
+    border-radius: 50%;
+    border: 9px solid white;
+    background:
+      radial-gradient(circle, var(--tint) 13%, white 14% 23%, transparent 24%),
+      linear-gradient(transparent 46%, white 46% 54%, transparent 54%);
+    opacity: 0.65;
+    transform: rotate(-25deg);
+  }
+  .number {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+  }
+  img {
+    position: absolute;
+    width: 84%;
+    left: 8%;
+    bottom: 1%;
+    filter: drop-shadow(0 6px 3px #16283b33);
+  }
+  .shiny-sprite,
+  .alternate .default-sprite,
+  a.card:is(:hover, :focus-visible) .default-sprite {
+    visibility: hidden;
+  }
+  .alternate .shiny-sprite,
+  a.card:is(:hover, :focus-visible) .shiny-sprite {
+    visibility: visible;
+  }
+  .alternate .screen,
+  a.card:is(:hover, :focus-visible) .screen {
+    --tint: #ffedab;
+  }
+}
