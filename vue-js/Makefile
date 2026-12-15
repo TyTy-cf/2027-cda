@@ -20,5 +20,5 @@ node:
 l-node:
 	@docker compose logs node -f
 
-watch:
-	@docker compose exec -w /home/node/app/poukidex node npm run dev -- --host 0.0.0.0
+serve:
+	@docker compose exec -w /home/node/app/pokedex-correction node npm run dev -- --host 0.0.0.0
