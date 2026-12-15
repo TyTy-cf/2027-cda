@@ -6,6 +6,7 @@ import {
   onMounted,
   ref,
   shallowRef,
+  watch,
   type ObjectDirective,
 } from 'vue'
 import type { IPagination } from './Interfaces/IPagination'
@@ -30,11 +31,50 @@ const offset = ref(0)
 const busy = ref(false)
 const failed = ref<{ url: string; selected: string }>()
 const details = ref<Record<string, IPokemon | null>>({})
-const cards = computed(() =>
-  page.value
-    ? page.value.results.map(({ name, url }) => ({ name, url, pokemon: details.value[url] }))
-    : samples.map((pokemon) => ({ name: pokemon.name, url: '', pokemon })),
+const query = ref('')
+const searching = computed(() => query.value.trim().length > 0)
+const searchIndex = shallowRef<IPagination>()
+const searchError = ref(false)
+const retrySearch = ref(0)
+watch([searching, page, retrySearch], async ([active, current], _, onCleanup) => {
+  if (!active || !current || searchIndex.value || current.count <= current.results.length) return
+  let cancelled = false
+  onCleanup(() => {
+    cancelled = true
+  })
+  searchError.value = false
+  try {
+    const index = await loadPage(dex.value, api + 'pokemon?limit=' + current.count, current.count)
+    if (!cancelled) searchIndex.value = index
+  } catch {
+    if (!cancelled) searchError.value = true
+  }
+})
+const indexing = computed(
+  () =>
+    searching.value &&
+    page.value &&
+    page.value.count > page.value.results.length &&
+    !searchIndex.value &&
+    !searchError.value,
 )
+const cards = computed(() => {
+  const term = query.value.trim().toLowerCase()
+  const number = term.match(/^#?(\d+)$/)?.[1]
+  function matches(name: string, id: number) {
+    return number ? id === Number(number) : name.includes(term.replace(/\s+/g, '-'))
+  }
+  if (!page.value)
+    return samples
+      .filter((p) => matches(p.name, p.id))
+      .map((pokemon) => ({ name: pokemon.name, url: '', pokemon }))
+  const source = searching.value && searchIndex.value ? searchIndex.value : page.value
+  return source.results
+    .filter(
+      ({ name, url }) => !term || matches(name, Number(url.split('/').filter(Boolean).at(-1))),
+    )
+    .map(({ name, url }) => ({ name, url, pokemon: details.value[url] }))
+})
 let controller = new AbortController()
 
 async function navigate(url: string | null, selected = dex.value) {
@@ -46,6 +86,8 @@ async function navigate(url: string | null, selected = dex.value) {
     controller.abort()
     controller = new AbortController()
     details.value = {}
+    if (selected !== dex.value) searchIndex.value = undefined
+    searchError.value = false
     page.value = result
     offset.value = Number(new URL(url).searchParams.get('offset'))
     dex.value = selected
@@ -74,7 +116,7 @@ const observer = new IntersectionObserver(
       if (!entry.isIntersecting || !entry.target.isConnected) continue
       observer.unobserve(entry.target)
       const url = entry.target.getAttribute('data-url')
-      if (url) fetchCard(url)
+      if (url && !(url in details.value)) fetchCard(url)
     }
   },
   { rootMargin: '250px' },
@@ -172,13 +214,20 @@ onUnmounted(() => {
       <MyTeam v-if="showingTeam" />
       <div v-show="!selectedId && !showingTeam">
         <PokedexNavbar
+          v-model:query="query"
           v-model:generation="artworkGeneration"
           v-model:shiny="shiny"
           :dex="dex"
           :choices="choices"
           :page="page"
           :busy="busy"
-          :count="page?.count ?? (failed ? samples.length : '…')"
+          :count="
+            searching
+              ? indexing
+                ? '…'
+                : cards.length
+              : (page?.count ?? (failed ? samples.length : '…'))
+          "
           :offset="offset"
           @navigate="navigate"
           @select-dex="(selected) => navigate(selected || first, selected)"
@@ -193,7 +242,13 @@ onUnmounted(() => {
             <button @click="navigate(failed.url, failed.selected)">Retry</button>
           </div>
         </PokedexNavbar>
-        <p v-if="page && !page.results.length">No Pokémon found.</p>
+        <p v-if="indexing" role="status">Searching the full Pokédex…</p>
+        <p v-if="searching && searchError" role="alert">
+          Searching this page only. <button @click="retrySearch++">Retry full search</button>
+        </p>
+        <p v-if="!indexing && !busy && (page || failed) && !cards.length" role="status">
+          No Pokémon found. <button v-if="searching" @click="query = ''">Clear search</button>
+        </p>
         <div v-if="page || failed" class="row g-3">
           <div
             v-for="{ name, url, pokemon } in cards"

@@ -12,16 +12,16 @@ export async function request<T>(url: string, signal?: AbortSignal): Promise<T> 
   return response.json()
 }
 
-export async function loadPage(dex: string, url: string): Promise<IPagination> {
+export async function loadPage(dex: string, url: string, size = limit): Promise<IPagination> {
   if (!dex) return request<IPagination>(url)
   const { pokemon_entries } = await request<IPokedex>(dex)
   const offset = Number(new URL(url).searchParams.get('offset'))
-  const link = (start: number) => `${dex}?offset=${start}&limit=${limit}`
+  const link = (start: number) => `${dex}?offset=${start}&limit=${size}`
   return {
     count: pokemon_entries.length,
-    previous: offset > 0 ? link(offset - limit) : null,
-    next: offset + limit < pokemon_entries.length ? link(offset + limit) : null,
-    results: pokemon_entries.slice(offset, offset + limit).map(({ pokemon_species }) => ({
+    previous: offset > 0 ? link(offset - size) : null,
+    next: offset + size < pokemon_entries.length ? link(offset + size) : null,
+    results: pokemon_entries.slice(offset, offset + size).map(({ pokemon_species }) => ({
       name: pokemon_species.name,
       url: pokemon_species.url.replace('/pokemon-species/', '/pokemon/'),
     })),

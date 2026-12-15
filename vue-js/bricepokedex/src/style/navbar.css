@@ -65,3 +65,34 @@
     padding: 0.3rem 0;
   }
 }
+.dex-search {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1 1 17rem;
+  max-width: 32rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 4px var(--ink);
+  input {
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    outline: none;
+    color: inherit;
+    background: transparent;
+  }
+  &:focus-within {
+    outline: 3px solid #167cbc;
+    outline-offset: 3px;
+  }
+}
+@media (max-width: 991px) {
+  .dex-search {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
+  }
+}

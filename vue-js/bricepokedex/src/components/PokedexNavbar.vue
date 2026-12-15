@@ -7,6 +7,7 @@ import type { IPagination } from '../Interfaces/IPagination'
 import { useTeam, teamLimit } from '../composables/useTeam'
 import GenerationSelect from './GenerationSelect.vue'
 const { team } = useTeam()
+const query = defineModel<string>('query', { required: true })
 const generation = defineModel<number>('generation', { required: true })
 const props = defineProps<{
   dex: string
@@ -61,6 +62,27 @@ function changeDex(event: Event) {
         Pokémon <small>{{ count }}</small>
       </h2>
     </div>
+    <label class="dex-search">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        aria-hidden="true"
+      >
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input
+        type="search"
+        v-model="query"
+        placeholder="Search by name or number"
+        aria-label="Search Pokémon by name or number"
+        @keydown.esc="query = ''"
+      />
+    </label>
     <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
       <a class="team-link" href="#/team">My Team · {{ team.length }}/{{ teamLimit }}</a>
       <GenerationSelect artwork v-model="generation" />
@@ -75,7 +97,7 @@ function changeDex(event: Event) {
     </div>
   </div>
   <slot />
-  <nav v-if="page" aria-label="Pokémon pages">
+  <nav v-if="page && !query.trim()" aria-label="Pokémon pages">
     <button :disabled="busy || !page.previous" @click="emit('navigate', page.previous)">
       ← Previous
     </button>
