@@ -19,3 +19,6 @@ node:
 
 l-node:
 	@docker compose logs node -f
+
+watch:
+	@docker compose exec -w /home/node/app/YvoKedex node npm run dev -- --host 0.0.0.0
