@@ -4,11 +4,18 @@ import { generations } from '../battle'
 import { presets, useStatCalculator } from '../composables/useStatCalculator'
 import { budget, natures, statLabels } from '../utils/statCalculator'
 import type { IPokemon } from '../Interfaces/IPokemon'
+import type { Build } from '../composables/useTeam'
 import StatInput from './StatInput.vue'
-const props = defineProps<{ pokemon: IPokemon; generation: number }>()
+const props = defineProps<{
+  pokemon: IPokemon
+  generation: number
+  build: Build
+  compact?: boolean
+}>()
 const { level, nature, ivs, evs, rows, used, cap, yieldText, preset, reset } = useStatCalculator(
   props.pokemon,
   toRef(props, 'generation'),
+  props.build,
 )
 const highest = computed(() => Math.max(...rows.value.map((row) => row.final)))
 function adjustSlider(event: Event, name: string, max: number) {
@@ -19,9 +26,10 @@ function adjustSlider(event: Event, name: string, max: number) {
 </script>
 
 <template>
-  <section class="card panel calculator mt-4" aria-label="Stat calculator">
+  <section class="panel calculator" :class="{ 'card mt-4': !compact }" aria-label="Stat calculator">
     <div class="panel-heading">
-      <h3>Stat calculator</h3>
+      <h3>{{ compact ? 'Stats' : 'Stat calculator' }}</h3>
+      <slot />
       <span class="label">Gen {{ generations[generation - 1] }}</span>
     </div>
     <p v-if="generation < 3" class="note">
@@ -97,17 +105,17 @@ function adjustSlider(event: Event, name: string, max: number) {
           </div>
         </div>
       </div>
-      <div class="controls">
+      <div v-if="!compact" class="controls">
         <span class="label">EV presets</span>
         <button v-for="(_, key) in presets" :key="key" @click="preset(key)">{{ key }}</button>
         <button @click="ivs = {}">Max IVs</button>
         <button @click="reset">Reset</button>
       </div>
-      <p class="note">
+      <p v-if="!compact" class="note">
         IVs range from 0 to 31. Each stat accepts up to {{ cap }} EVs. Nature arrows show a 10%
         increase or decrease.
       </p>
-      <p class="note" v-if="yieldText">
+      <p class="note" v-if="yieldText && !compact">
         <strong>EV yield when defeated</strong> · {{ yieldText }} (current games)
       </p>
     </template>

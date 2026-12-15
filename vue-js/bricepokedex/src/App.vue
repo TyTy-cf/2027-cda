@@ -11,10 +11,14 @@ import {
 import type { IPagination } from './Interfaces/IPagination'
 import type { IPokemon } from './Interfaces/IPokemon'
 import { api, limit, loadPage, loadPokemon, request } from './catalog'
+import { provideTeam } from './composables/useTeam'
+import MyTeam from './components/MyTeam.vue'
 import PokemonDetails from './components/PokemonDetails.vue'
 import PokemonCard from './components/PokemonCard.vue'
 import PokedexNavbar from './components/PokedexNavbar.vue'
 import { samples } from './samples'
+
+provideTeam()
 
 const artworkGeneration = ref(0)
 const shiny = ref(false)
@@ -87,6 +91,7 @@ const vObserve: ObjectDirective = {
 async function loadChoices() {
   choices.value = await request<IPagination>(api + 'pokedex?limit=100').catch(() => undefined)
 }
+const showingTeam = ref(false)
 const selectedId = ref(0)
 const selected = shallowRef<IPokemon | null>()
 let listScroll = 0
@@ -94,8 +99,15 @@ let visitedList = false
 
 async function showRoute() {
   const id = Number(location.hash.match(/^#\/pokemon\/(\d+)$/)?.[1] ?? 0)
-  if (id && !selectedId.value) listScroll = window.scrollY
+  const teamRoute = location.hash === '#/team'
+  if ((teamRoute || id) && !selectedId.value && !showingTeam.value) listScroll = window.scrollY
+  showingTeam.value = teamRoute
   selectedId.value = id
+  if (teamRoute) {
+    await nextTick()
+    window.scrollTo(0, 0)
+    return
+  }
   if (!id) {
     if (!visitedList) {
       visitedList = true
@@ -122,8 +134,7 @@ async function showRoute() {
 }
 
 function backToList() {
-  if (visitedList) history.back()
-  else location.hash = ''
+  location.hash = '/'
 }
 
 onMounted(() => {
@@ -157,7 +168,8 @@ onUnmounted(() => {
         @back="backToList"
         @retry="showRoute"
       />
-      <div v-show="!selectedId">
+      <MyTeam v-if="showingTeam" />
+      <div v-show="!selectedId && !showingTeam">
         <PokedexNavbar
           v-model:generation="artworkGeneration"
           v-model:shiny="shiny"

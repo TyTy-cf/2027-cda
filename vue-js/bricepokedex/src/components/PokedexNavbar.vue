@@ -3,7 +3,9 @@ import { computed } from 'vue'
 import { api, limit } from '../catalog'
 import type { IPagination } from '../Interfaces/IPagination'
 
+import { useTeam, teamLimit } from '../composables/useTeam'
 import GenerationSelect from './GenerationSelect.vue'
+const { team } = useTeam()
 const generation = defineModel<number>('generation', { required: true })
 const props = defineProps<{
   dex: string
@@ -57,7 +59,8 @@ function changeDex(event: Event) {
         Pokémon <small>{{ count }}</small>
       </h2>
     </div>
-    <div class="d-flex align-items-center gap-2 ms-auto">
+    <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+      <a class="team-link" href="#/team">My Team · {{ team.length }}/{{ teamLimit }}</a>
       <GenerationSelect artwork v-model="generation" />
       <button type="button" :aria-pressed="shiny" @click="shiny = !shiny">
         <span aria-hidden="true">✦</span> Shiny

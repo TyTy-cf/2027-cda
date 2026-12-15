@@ -1,0 +1,66 @@
+.team-link,
+.pokemon-details .team-action {
+  display: inline-block;
+  text-decoration: none;
+  background: var(--ink);
+  color: white;
+  font-weight: 750;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  padding: 7px 16px;
+  box-shadow: 0 4px #0e1623;
+}
+.team-link:hover,
+.pokemon-details .team-action:hover {
+  background: #ffe168;
+  color: var(--ink);
+}
+.team-row {
+  display: grid;
+  grid-template-columns: minmax(210px, 23%) minmax(0, 1fr);
+  .team-portrait {
+    text-align: center;
+    align-self: center;
+  }
+  .team-portrait button {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.7rem;
+  }
+  .screen {
+    border: 0;
+    border-radius: 16px;
+    margin: 12px;
+  }
+  .calculator {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--line);
+    min-width: 0;
+  }
+  .allocation {
+    padding-block: 0.3rem;
+  }
+}
+@media (max-width: 991px) {
+  .team-row {
+    grid-template-columns: 1fr;
+  }
+  .team-row .team-portrait {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 1rem;
+  }
+  .team-portrait a {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .team-row .screen {
+    width: 105px;
+  }
+  .team-row .calculator {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}

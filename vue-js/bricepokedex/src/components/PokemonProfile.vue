@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import GenerationSelect from './GenerationSelect.vue'
 import { generations, generationNumber } from '../battle'
-import { computed, ref, watch } from 'vue'
+import { newBuild, teamLimit, useTeam } from '../composables/useTeam'
+import { computed, reactive, ref, watch } from 'vue'
 import type { IPokemon } from '../Interfaces/IPokemon'
 import { useProfile } from '../useProfile'
 import PokemonBattle from './PokemonBattle.vue'
@@ -13,7 +14,15 @@ const emit = defineEmits<{ back: [] }>()
 
 const official = ref(false)
 const { pokemon } = defineProps<{ pokemon: IPokemon }>()
-const generation = ref(generations.length)
+const { team, saveMember } = useTeam()
+const member = computed(() => team.value.find((m) => m.pokemon.id === pokemon.id))
+const generation = ref(member.value?.generation ?? generations.length)
+const build = reactive(newBuild(member.value?.build))
+const full = computed(() => !member.value && team.value.length >= teamLimit)
+function addToTeam() {
+  saveMember(pokemon, generation.value < 3 ? generations.length : generation.value, build)
+  location.hash = '/team'
+}
 const {
   species,
   entries,
@@ -33,7 +42,7 @@ watch(generation, () => {
 })
 const minimum = computed(() => {
   if (!pokemon.past_stats || !pokemon.past_abilities) return generations.length
-  return generationNumber(species.value?.generation.name ?? '') || generations.length
+  return generationNumber(species.value?.generation.name ?? '') || generation.value
 })
 watch(
   minimum,
@@ -53,8 +62,9 @@ function openSpecies(url: string) {
 </script>
 
 <template>
-  <div class="profile-toolbar d-flex align-items-center gap-2 mb-4">
+  <div class="profile-toolbar d-flex flex-wrap align-items-center gap-2 mb-4">
     <button class="me-auto" @click="emit('back')">← Pokédex</button>
+    <a class="team-link" href="#/team">My Team · {{ team.length }}/{{ teamLimit }}</a>
     <GenerationSelect v-model="generation" :minimum="minimum" />
     <button :aria-pressed="shiny" @click="shiny = !shiny">✦ Shiny</button>
   </div>
@@ -177,7 +187,12 @@ function openSpecies(url: string) {
   <p v-if="failed" role="alert" class="mt-4">
     Some data is unavailable. <button @click="load">Retry</button>
   </p>
-  <PokemonStatCalculator :pokemon="pokemon" :generation="generation" />
+  <PokemonStatCalculator :pokemon="pokemon" :generation="generation" :build="build">
+    <button class="team-action ms-auto" :disabled="full" @click="addToTeam">
+      {{ full ? 'Team full' : member ? 'Update team' : 'Add to team'
+      }}{{ generation < 3 && !full ? ' (Gen IX)' : '' }}
+    </button>
+  </PokemonStatCalculator>
   <section v-if="stages.length" class="card panel mt-4">
     <h3>Evolution family</h3>
     <div class="family">

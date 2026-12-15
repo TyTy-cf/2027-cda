@@ -1,4 +1,5 @@
-import { computed, ref, watch, type Ref } from 'vue'
+import { computed, toRefs, watch, type Ref } from 'vue'
+import type { Build } from './useTeam'
 import { battleData } from '../battle'
 import type { IPokemon } from '../Interfaces/IPokemon'
 import { budget, calculateStat, evLimit, natures, statLabels } from '../utils/statCalculator'
@@ -10,12 +11,9 @@ export const presets = {
   'Special tank': ['hp', 'special-defense', 'defense'],
 } as const
 
-export function useStatCalculator(pokemon: IPokemon, generation: Ref<number>) {
-  const level = ref(50)
-  const nature = ref('Hardy')
+export function useStatCalculator(pokemon: IPokemon, generation: Ref<number>, build: Build) {
+  const { level, nature, ivs, evs } = toRefs(build)
   const selected = computed(() => natures.find((n) => n.name === nature.value))
-  const ivs = ref<Record<string, number>>({})
-  const evs = ref<Record<string, number>>({})
   const used = computed(() => Object.values(evs.value).reduce((sum, n) => sum + n, 0))
   const cap = computed(() => evLimit(generation.value))
   const baseStats = computed(() => battleData(pokemon, generation.value).stats)
