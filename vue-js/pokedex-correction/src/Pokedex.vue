@@ -6,7 +6,7 @@ import PokemonCard from "@/PokemonCard.vue";
 import type {IPokedex} from "@/interfaces/IPokedex.ts";
 
 export default defineComponent({
-  name: 'HomeView',
+  name: 'Pokedex',
   components: {PokemonCard},
   methods: {
     capitalize
