@@ -20,7 +20,20 @@
     opacity: 0.65;
     transform: rotate(-25deg);
   }
+  .screen.gen-one {
+    background: white;
+  }
+  .gen-one::before {
+    content: none;
+  }
+  .gen-one img {
+    filter: none;
+  }
+  .gen-one .default-sprite {
+    image-rendering: pixelated;
+  }
   .number {
+    z-index: 1;
     position: absolute;
     top: 7px;
     left: 7px;

@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import type { IPokemon } from '../Interfaces/IPokemon'
 import { useProfile } from '../useProfile'
 import PokemonBattle from './PokemonBattle.vue'
+import PokemonStatCalculator from './PokemonStatCalculator.vue'
 import PokemonSummary from './PokemonSummary.vue'
 
 const shiny = defineModel<boolean>('shiny', { required: true })
@@ -176,6 +177,7 @@ function openSpecies(url: string) {
   <p v-if="failed" role="alert" class="mt-4">
     Some data is unavailable. <button @click="load">Retry</button>
   </p>
+  <PokemonStatCalculator :pokemon="pokemon" :generation="generation" />
   <section v-if="stages.length" class="card panel mt-4">
     <h3>Evolution family</h3>
     <div class="family">

@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import type { IPokemon } from '../Interfaces/IPokemon'
 import type { IAbilityInfo } from '../Interfaces/IProfile'
-import { battleData, description, generations, statRange } from '../battle'
+import { battleData, description, generations } from '../battle'
+import { statRange } from '../utils/statCalculator'
 
 const props = defineProps<{
   pokemon: IPokemon

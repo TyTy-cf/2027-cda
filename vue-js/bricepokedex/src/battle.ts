@@ -62,13 +62,3 @@ export function description(data: IAbilityInfo | undefined, gen: number) {
     ? data.effect_entries.find((e) => e.language.name === 'en')?.short_effect
     : ''
 }
-
-export function statRange(name: string, base: number, level: number) {
-  if (name === 'hp' && base === 1) return '1'
-  function value(max: boolean) {
-    const scaled = Math.floor(((2 * base + (max ? 31 + 63 : 0)) * level) / 100)
-    if (name === 'hp') return scaled + level + 10
-    return Math.floor(((scaled + 5) * (max ? 11 : 9)) / 10)
-  }
-  return value(false) + '–' + value(true)
-}

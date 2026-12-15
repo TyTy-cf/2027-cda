@@ -27,7 +27,7 @@ watch(
 )
 </script>
 <template>
-  <div class="screen" :class="pokemon.types[0]">
+  <div class="screen" :class="[pokemon.types[0], { 'gen-one': generation === 1 }]">
     <span class="number">#{{ String(pokemon.id).padStart(3, '0') }}</span>
     <img
       @error="normal = official.front_default ?? undefined"
