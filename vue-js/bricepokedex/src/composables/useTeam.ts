@@ -4,6 +4,7 @@ import type { IPokemon } from '../Interfaces/IPokemon'
 export interface Build {
   level: number
   nature: string
+  item: string
   ivs: Record<string, number>
   evs: Record<string, number>
 }
@@ -19,6 +20,7 @@ export function newBuild(saved?: Build): Build {
   return {
     level: saved?.level ?? 50,
     nature: saved?.nature ?? 'Hardy',
+    item: saved?.item ?? '',
     ivs: { ...saved?.ivs },
     evs: { ...saved?.evs },
   }
@@ -101,7 +103,7 @@ function createTeamStore() {
         team.value = saved.map((member) => {
           const current = team.value.find((m) => m.pokemon.id === member.pokemon.id)
           if (!current) return member
-          Object.assign(current.build, member.build)
+          Object.assign(current.build, newBuild(member.build))
           return { ...member, build: current.build }
         })
       } finally {

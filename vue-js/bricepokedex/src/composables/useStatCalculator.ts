@@ -1,5 +1,6 @@
-import { computed, toRefs, watch, type Ref } from 'vue'
+import { computed, ref, toRefs, watch, type Ref } from 'vue'
 import type { Build } from './useTeam'
+import { available, battleStat } from '../utils/items'
 import { battleData } from '../battle'
 import type { IPokemon } from '../Interfaces/IPokemon'
 import { budget, calculateStat, evLimit, natures, statLabels } from '../utils/statCalculator'
@@ -13,6 +14,24 @@ export const presets = {
 
 export function useStatCalculator(pokemon: IPokemon, generation: Ref<number>, build: Build) {
   const { level, nature, ivs, evs } = toRefs(build)
+  const item = computed({
+    get: () => build.item ?? '',
+    set: (name: string) => {
+      build.item = name
+    },
+  })
+  const removedItem = ref('')
+  watch(
+    [generation, item],
+    ([gen, name]) => {
+      removedItem.value = ''
+      if (name && gen >= 3 && !available(name, gen)) {
+        item.value = ''
+        removedItem.value = name
+      }
+    },
+    { immediate: true, flush: 'sync' },
+  )
   const selected = computed(() => natures.find((n) => n.name === nature.value))
   const used = computed(() => Object.values(evs.value).reduce((sum, n) => sum + n, 0))
   const cap = computed(() => evLimit(generation.value))
@@ -22,6 +41,7 @@ export function useStatCalculator(pokemon: IPokemon, generation: Ref<number>, bu
       const iv = ivs.value[name] ?? 31
       const ev = evs.value[name] ?? 0
       const modifier = selected.value?.up === name ? 1 : selected.value?.down === name ? -1 : 0
+      const final = calculateStat(name, value, level.value, iv, ev, modifier)
       return {
         name,
         label: statLabels[name] ?? name,
@@ -30,7 +50,8 @@ export function useStatCalculator(pokemon: IPokemon, generation: Ref<number>, bu
         ev,
         modifier,
         maxEv: Math.min(cap.value, budget - used.value + ev),
-        final: calculateStat(name, value, level.value, iv, ev, modifier),
+        final,
+        battle: battleStat(item.value, pokemon.name, generation.value, name, final),
       }
     }),
   )
@@ -46,10 +67,11 @@ export function useStatCalculator(pokemon: IPokemon, generation: Ref<number>, bu
     evs.value = { [first]: 252, [second]: 252, [third]: 4 }
   }
   function reset() {
+    item.value = ''
     level.value = 50
     nature.value = 'Hardy'
     ivs.value = {}
     evs.value = {}
   }
-  return { level, nature, ivs, evs, rows, used, cap, yieldText, preset, reset }
+  return { item, removedItem, level, nature, ivs, evs, rows, used, cap, yieldText, preset, reset }
 }

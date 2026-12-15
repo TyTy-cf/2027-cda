@@ -1,0 +1,60 @@
+.pokemon-details {
+  .held-picker {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #f3f7fb;
+    padding: 0.8rem;
+  }
+  .item-line {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem 0.85rem;
+    flex-wrap: wrap;
+    font-size: 0.88rem;
+  }
+  .item-line p {
+    flex: 1 1 16rem;
+  }
+  .held-picker button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.2rem 0.7rem;
+  }
+  .item-line img,
+  .item-list img {
+    height: 32px;
+    width: 32px;
+    image-rendering: pixelated;
+  }
+  .battle-effect strong {
+    background: #d9f4ed;
+    color: #145843;
+    padding: 0.25rem 0.65rem;
+    border-radius: 0.65rem;
+  }
+  .item-menu input {
+    width: 100%;
+    margin: 1rem 0 0.6rem;
+    border: 1px solid #aebacc;
+    padding: 0.55rem 0.8rem;
+    border-radius: 0.6rem;
+  }
+  .item-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.5rem;
+    max-height: 14rem;
+    overflow: auto;
+    padding: 0.25rem;
+  }
+  .item-list button {
+    justify-content: start;
+    text-align: left;
+    border: 1px solid #bdcad7;
+    border-radius: 0.7rem;
+    box-shadow: none;
+  }
+}

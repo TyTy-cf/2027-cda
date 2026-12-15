@@ -5,6 +5,7 @@ import { newBuild, teamLimit, useTeam } from '../composables/useTeam'
 import { computed, reactive, ref, watch } from 'vue'
 import type { IPokemon } from '../Interfaces/IPokemon'
 import { useProfile } from '../useProfile'
+import WildHeldItems from './WildHeldItems.vue'
 import PokemonBattle from './PokemonBattle.vue'
 import PokemonStatCalculator from './PokemonStatCalculator.vue'
 import PokemonSummary from './PokemonSummary.vue'
@@ -193,6 +194,7 @@ function openSpecies(url: string) {
       }}{{ generation < 3 && !full ? ' (Gen IX)' : '' }}
     </button>
   </PokemonStatCalculator>
+  <WildHeldItems v-if="pokemon.held_items" :items="pokemon.held_items" :generation="generation" />
   <section v-if="stages.length" class="card panel mt-4">
     <h3>Evolution family</h3>
     <div class="family">

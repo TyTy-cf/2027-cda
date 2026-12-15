@@ -1,3 +1,4 @@
+import type { IHeldItem } from './IItem'
 import type { IMove } from './IProfile'
 import type { INamedResource } from './INamedResource'
 import type { IAbility } from './IAbility'
@@ -6,6 +7,7 @@ import type { IStats } from './IStats'
 
 export interface IPokemon {
   id: number
+  held_items?: IHeldItem[]
   species?: INamedResource
   cries?: { latest: string | null; legacy: string | null }
   moves?: IMove[]
