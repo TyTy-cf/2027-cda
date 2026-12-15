@@ -62,7 +62,12 @@ function changeDex(event: Event) {
     <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
       <a class="team-link" href="#/team">My Team · {{ team.length }}/{{ teamLimit }}</a>
       <GenerationSelect artwork v-model="generation" />
-      <button type="button" :aria-pressed="shiny" @click="shiny = !shiny">
+      <button
+        type="button"
+        :disabled="generation === 1"
+        :aria-pressed="!(generation === 1) && shiny"
+        @click="shiny = !shiny"
+      >
         <span aria-hidden="true">✦</span> Shiny
       </button>
     </div>

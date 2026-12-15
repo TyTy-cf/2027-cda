@@ -104,6 +104,7 @@ async function showRoute() {
   showingTeam.value = teamRoute
   selectedId.value = id
   if (teamRoute) {
+    shiny.value = false
     await nextTick()
     window.scrollTo(0, 0)
     return

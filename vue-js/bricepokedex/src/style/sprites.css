@@ -1,7 +1,4 @@
 :where(#app) {
-  .card .screen .fallback.default-sprite {
-    visibility: visible;
-  }
   .screen {
     position: relative;
     aspect-ratio: 1;
@@ -20,16 +17,16 @@
     opacity: 0.65;
     transform: rotate(-25deg);
   }
-  .screen.gen-one {
+  .screen.white-background {
     background: white;
   }
-  .gen-one::before {
+  .white-background::before {
     content: none;
   }
-  .gen-one img {
+  .screen.white-background img {
     filter: none;
   }
-  .gen-one .default-sprite {
+  .white-background img {
     image-rendering: pixelated;
   }
   .number {
@@ -45,17 +42,17 @@
     bottom: 1%;
     filter: drop-shadow(0 6px 3px #16283b33);
   }
-  .shiny-sprite,
-  .alternate .default-sprite,
-  a.card:is(:hover, :focus-visible) .default-sprite {
+  .shiny-sprite {
     visibility: hidden;
   }
-  .alternate .shiny-sprite,
-  a.card:is(:hover, :focus-visible) .shiny-sprite {
-    visibility: visible;
-  }
-  .alternate .screen,
-  a.card:is(:hover, :focus-visible) .screen {
+  .alternate .screen.has-shiny,
+  a.card:is(:hover, :focus-visible) .screen.has-shiny {
     --tint: #ffedab;
+    .default-sprite {
+      visibility: hidden;
+    }
+    .shiny-sprite {
+      visibility: visible;
+    }
   }
 }

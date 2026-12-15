@@ -67,7 +67,13 @@ function openSpecies(url: string) {
     <button class="me-auto" @click="emit('back')">← Pokédex</button>
     <a class="team-link" href="#/team">My Team · {{ team.length }}/{{ teamLimit }}</a>
     <GenerationSelect v-model="generation" :minimum="minimum" />
-    <button :aria-pressed="shiny" @click="shiny = !shiny">✦ Shiny</button>
+    <button
+      :disabled="generation === 1 && !official"
+      :aria-pressed="!(generation === 1 && !official) && shiny"
+      @click="shiny = !shiny"
+    >
+      ✦ Shiny
+    </button>
   </div>
   <div class="profile-grid">
     <article class="card portrait">

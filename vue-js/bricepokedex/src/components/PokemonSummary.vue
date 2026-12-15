@@ -18,21 +18,27 @@ const official = computed(() => props.pokemon.sprites.other['official-artwork'])
 const normal = ref<string>()
 const shiny = ref<string>()
 watch(
-  () => [sprites.value, official.value] as const,
-  ([sprites, art]) => {
+  () => [sprites.value, official.value, props.generation] as const,
+  ([sprites, art, generation]) => {
     normal.value = sprites?.front_default ?? art.front_default ?? undefined
-    shiny.value = sprites?.front_shiny ?? art.front_shiny ?? undefined
+    shiny.value =
+      generation === 1 ? undefined : (sprites?.front_shiny ?? art.front_shiny ?? undefined)
   },
   { immediate: true },
 )
 </script>
 <template>
-  <div class="screen" :class="[pokemon.types[0], { 'gen-one': generation === 1 }]">
+  <div
+    class="screen"
+    :class="[
+      pokemon.types[0],
+      { 'white-background': generation === 1 || generation === 2, 'has-shiny': !!shiny },
+    ]"
+  >
     <span class="number">#{{ String(pokemon.id).padStart(3, '0') }}</span>
     <img
       @error="normal = official.front_default ?? undefined"
       class="default-sprite"
-      :class="{ fallback: !shiny }"
       :src="normal"
       :alt="pokemon.name"
     />
