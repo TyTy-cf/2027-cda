@@ -51,7 +51,7 @@ export default defineComponent({
   </header>
   <main>
     <div class="row">
-      <div v-for="pokemon in pokemons" :key="pokemon.id" class="col-2 mb-4">
+      <div v-for="pokemon in pokemons" :key="pokemon.id" class="col-lg-2 col-md-4 col-6">
         <img class="img-fluid" :src="pokemon.sprites.other['official-artwork'].front_default ?? undefined" :alt="pokemon.name" />
         <p>{{ pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1) }}</p>
       </div>

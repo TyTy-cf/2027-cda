@@ -1,40 +1,42 @@
 <script lang="ts">
 
-import { defineComponent } from 'vue';
-import type {IPagination} from "@/interfaces/IPagination.ts";
-import type {IPokemon} from "@/interfaces/IPokemon.ts";
-
-// const response: Response = await fetch("https://pokeapi.co/api/v2/pokemon?limit=151");
-// const pokemons: IPagination = await response.json();
+import {defineComponent} from "vue";
+import type { IPokemon } from "../interfaces/IPokemon";
+import type { IPokedex } from "../interfaces/IPokedex";
+import {capitalize} from "@/services/utils.ts";
 
 export default defineComponent({
-
-    name: 'HomeView',
-  data() {
+  name: 'HomeView',
+  methods: {
+    capitalize
+  },
+ // => Nom du composant
+  data() { // => propriétés réactives, elles représentent l'état initial, utilisable dans le <template>
     return {
-      pokemons: [] as IPokemon[],
+      pokedex: null as IPokedex | null,
     }
   },
-  created() {
-    for (let i = 1; i <= 151; i++) {
-      fetch(`https://pokeapi.co/api/v2/pokemon/${i}/`)
-        .then(response => response.json())
-        .then((pokemon: IPokemon) => {
-            if(pokemon.id)
-              this.pokemons.push(pokemon);
-        });
-    }
+  created(): void { // => Lifecycle, avant que le DOM ne soit chargé !
 
+      fetch(`https://pokeapi.co/api/v2/pokedex/2`)
+        .then((response: Response) => {
+          if (response.ok) {
+            return response.json();
+          }
+        })
+        .then((pokedex) => {
+          if (pokedex.id) {
+            this.pokedex = pokedex;
+          }
+        });
+    
   },
   computed: {
     loading(): boolean {
-      return this.pokemons.length < 151;
+        return this.pokedex?.pokemon_entries.length !== 151;
     }
   }
-
-})
-
-
+});
 
 </script>
 
@@ -50,12 +52,28 @@ export default defineComponent({
 
   </header>
   <main>
-    <div class="row">
-      <div v-for="pokemon in pokemons" :key="pokemon.id" class="col-2 mb-4">
-        <img class="img-fluid" :src="pokemon.sprites.other['official-artwork'].front_default ?? undefined" :alt="pokemon.name" />
-        <p>{{ pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1) }}</p>
+
+
+  <div class="mt-3">
+    <div v-if="loading">
+      <div class="d-flex justify-content-center">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
       </div>
     </div>
+    <div v-else class="row">
+      <div class="col-lg-2 col-md-4 col-6"
+           v-for="p in pokedex?.pokemon_entries"
+           :key="p.entry_number"
+      >
+        
+        <p class="text-center">
+          {{ capitalize(p.pokemon_species.name) }}
+        </p>
+      </div>
+    </div>
+  </div>
   </main>
 
   
