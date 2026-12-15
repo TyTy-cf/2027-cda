@@ -23,6 +23,7 @@ export interface PokemonTypeSlot {
 
 export interface PokemonOfficialArtwork {
   front_default: string | null;
+  front_shiny: string | null;
 }
 
 export interface PokemonOtherSprites {
@@ -31,6 +32,7 @@ export interface PokemonOtherSprites {
 
 export interface PokemonSprites {
   front_default: string | null;
+  front_shiny: string | null;
   other: PokemonOtherSprites;
 }
 
