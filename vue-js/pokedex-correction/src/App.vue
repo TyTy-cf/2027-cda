@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import HomeView from "./HomeView.vue";
+  import Pokedex from "./Pokedex.vue";
 </script>
 
 <template>
 
-  <HomeView></HomeView>
+  <Pokedex></Pokedex>
 
 </template>
 

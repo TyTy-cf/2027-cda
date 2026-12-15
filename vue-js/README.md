@@ -100,18 +100,10 @@ Afficher les 151 Pokémon de la première génération depuis l'API, avec des co
 - `PokemonCard` reçoit le Pokémon à afficher par une prop typée et obligatoire
 - `HomeView` affiche une `PokemonCard` par Pokémon
 
-### Rechercher et filtrer
+### Choix du Pokédex
 
-- Filtrer la liste en fonction du texte saisi dans le champ de recherche, sans tenir compte des majuscules
-- Afficher le nombre de résultats correspondant à la recherche
-- Afficher un message quand aucun Pokémon ne correspond
+- 
 
-### Capturer
-
-- Ajouter un bouton « Capturer » dans `PokemonCard`
-- Au clic, la carte prévient son parent ; c'est `HomeView` qui tient la liste des Pokémon capturés
-- Afficher le nombre de Pokémon capturés en haut de la page
-- Conserver les Pokémon capturés après un rechargement de la page
 
 ---
 
