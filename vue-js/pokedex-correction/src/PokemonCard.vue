@@ -7,10 +7,19 @@ import { fetchData } from '@/utils/fetchData'
 
 export default defineComponent({
   name: 'PokemonCard',
+  emits: {
+    'toggle-pokemon': (pokemon: IPokemon) => {
+      return pokemon != null
+    },
+  },
   props: {
     species: {
       type: Object as PropType<IResource>,
       required: true,
+    },
+    isSelected: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {
@@ -18,7 +27,6 @@ export default defineComponent({
       isHovered: false,
       pokemon: null as IPokemon | null,
       error: '',
-      isSelected: false,
     }
   },
   created() {
@@ -55,7 +63,9 @@ export default defineComponent({
   },
   methods: {
     toggleSelected() {
-      this.isSelected = !this.isSelected
+      if (!this.pokemon) return
+
+      this.$emit('toggle-pokemon', this.pokemon)
     },
   },
 })
@@ -69,6 +79,7 @@ export default defineComponent({
     <button
       type="button"
       class="btn p-0 h-100 w-100 position-relative"
+      :disabled="!pokemon"
       :aria-pressed="isSelected"
       @click="toggleSelected"
     >
@@ -93,7 +104,7 @@ export default defineComponent({
         />
         <div class="card-body pt-0">
           <small class="text-body-secondary">#{{ pokemon.id.toString().padStart(3, '0') }}</small>
-          <h2 class="h5 mb-0 text-capitalize text-clamp fw-bold ">{{ pokemon.name }}</h2>
+          <h2 class="h5 mb-0 text-capitalize text-clamp fw-bold">{{ pokemon.name }}</h2>
         </div>
       </template>
     </button>

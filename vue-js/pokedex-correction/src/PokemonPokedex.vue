@@ -2,6 +2,7 @@
 import { defineComponent, type PropType } from 'vue'
 import type { IPokedex } from '@/interfaces/IPokedex'
 import type { IResource } from '@/interfaces/IResource'
+import type { IPokemon } from '@/interfaces/IPokemon'
 import { fetchData } from '@/utils/fetchData'
 import PokemonCard from './PokemonCard.vue'
 
@@ -20,6 +21,8 @@ export default defineComponent({
       loading: true,
       error: '',
       searchTerm: '',
+      pokemonTeam: JSON.parse(localStorage.getItem('pokemonTeam') ?? '[]') as IPokemon[],
+      showTeam: false,
     }
   },
   created() {
@@ -35,10 +38,39 @@ export default defineComponent({
         this.loading = false
       })
   },
+  watch: {
+    pokemonTeam: {
+      handler(newTeam: IPokemon[]) {
+        localStorage.setItem('pokemonTeam', JSON.stringify(newTeam))
+      },
+      deep: true,
+    },
+  },
+  computed: {
+    displayedSpecies(): IResource[] {
+      if (this.showTeam) {
+        return this.pokemonTeam.map((pokemon) => pokemon.species)
+      }
+
+      return this.filterSpecies(this.searchTerm)
+    },
+  },
   methods: {
     filterSpecies(searchTerm: string) {
       const term = searchTerm.toLowerCase()
       return this.species.filter((s) => s.name.toLowerCase().includes(term))
+    },
+    togglePokemon(pokemon: IPokemon) {
+      const isCaptured = this.pokemonTeam.some((p) => p.id === pokemon.id)
+
+      if (isCaptured) {
+        this.pokemonTeam = this.pokemonTeam.filter((p) => p.id !== pokemon.id)
+      } else {
+        this.pokemonTeam.push(pokemon)
+      }
+    },
+    showMyTeam(pokemon: IPokemon): boolean {
+      return this.pokemonTeam.some((p) => p.id === pokemon.id)
     },
   },
 })
@@ -62,8 +94,19 @@ export default defineComponent({
           aria-label="Nom ou numéro du Pokémon"
         />
       </form>
-      <div v-for="s in filterSpecies(searchTerm)" :key="s.url" class="col-12 col-lg-2 mb-3">
-        <PokemonCard :species="s" />
+      <button v-if="pokemonTeam.length > 0" type="button" class="btn btn-success mb-3" @click="showTeam = !showTeam">
+        {{ showTeam ? 'Voir le Pokédex' : `Voir mon équipe (${pokemonTeam.length})` }}
+      </button>
+      <div
+        v-for="singleSpecies in displayedSpecies"
+        :key="singleSpecies.url"
+        class="col-12 col-lg-2 mb-3"
+      >
+        <PokemonCard
+          :species="singleSpecies"
+          @toggle-pokemon="togglePokemon"
+          :is-selected="pokemonTeam.some((p) => p.species.url === singleSpecies.url)"
+        />
       </div>
     </div>
   </div>
