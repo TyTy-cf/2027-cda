@@ -17,7 +17,7 @@ export default defineComponent({
     }
   },
   created(): void {
-    fetch(`https://pokeapi.co/api/v2/pokedex/8/`)
+    fetch(`https://pokeapi.co/api/v2/pokedex/2/`)
       .then((response: Response) => {
         if (response.ok) {
           return response.json();

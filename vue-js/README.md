@@ -102,8 +102,11 @@ Afficher les 151 Pokémon de la première génération depuis l'API, avec des co
 
 ### Choix du Pokédex
 
-- 
-
+- Créer `HomeView`, elle sera enfant de `App.vue`
+- Dans ce composant, récupérer les différents Pokédex existants via l'URL : `https://pokeapi.co/api/v2/pokedex?limit=35`
+- Identifier de quel type sera le JSON récupéré par cette URL, et le déclarer dans le `data`, la logique sera la même que pour `Pokedex.vue`
+- Le composant doit afficher une liste de bouton contenant les noms des pokédex, et au click sur l'un d'entre eux, affichera le pokédex en question
+  (PS : il faudra trèèèèèès probablement réutiliser le `Pokedex.vue` et lui donner l'information du Pokédex à afficher, PEUT-ÊTRE que le composant `Pokedex.vue` va devoir légèrement CHANGER !)
 
 ---
 
