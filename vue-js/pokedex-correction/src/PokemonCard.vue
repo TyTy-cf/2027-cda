@@ -1,30 +1,45 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue'
+import type { IResource } from '@/interfaces/IResource'
 import type { IPokemon } from '@/interfaces/IPokemon'
+import type { IPokemonSpecies } from '@/interfaces/IPokemonSpecies'
+import { fetchData } from '@/utils/fetchData'
 
 export default defineComponent({
   name: 'PokemonCard',
   props: {
-    pokemon: {
-      type: Object as PropType<IPokemon>,
+    species: {
+      type: Object as PropType<IResource>,
       required: true,
     },
   },
   data() {
-    return { isHovered: false }
+    return { isHovered: false, pokemon: null as IPokemon | null, error: '' }
+  },
+  async created() {
+    try {
+      const species = await fetchData<IPokemonSpecies>(this.species.url)
+      const variety = species.varieties.find((v) => v.is_default)
+      if (!variety) throw new Error('Variété introuvable.')
+
+      this.pokemon = await fetchData<IPokemon>(variety.pokemon.url)
+    } catch (error) {
+      this.error = `Impossible de charger ${this.species.name}.`
+      console.error(error)
+    }
   },
   computed: {
     pokemonImageDefault(): string | undefined {
       return (
-        this.pokemon.sprites.other['official-artwork'].front_default ??
-        this.pokemon.sprites.front_default ??
+        this.pokemon?.sprites.other['official-artwork'].front_default ??
+        this.pokemon?.sprites.front_default ??
         undefined
       )
     },
     pokemonImageShiny(): string | undefined {
       return (
-        this.pokemon.sprites.other['official-artwork'].front_shiny ??
-        this.pokemon.sprites.front_shiny ??
+        this.pokemon?.sprites.other['official-artwork'].front_shiny ??
+        this.pokemon?.sprites.front_shiny ??
         this.pokemonImageDefault
       )
     },
@@ -34,17 +49,21 @@ export default defineComponent({
 
 <template>
   <article class="card h-100 text-center shadow-sm">
-    <img
-      :src="isHovered ? pokemonImageShiny : pokemonImageDefault"
-      :alt="pokemon.name"
-      class="card-img-top img-fluid p-3"
-      @mouseenter="isHovered = true"
-      @mouseleave="isHovered = false"
-      loading="lazy"
-    />
-    <div class="card-body pt-0">
-      <small class="text-body-secondary">#{{ pokemon.id.toString().padStart(3, '0') }}</small>
-      <h2 class="h5 mb-0 text-capitalize">{{ pokemon.name }}</h2>
-    </div>
+    <p v-if="error" role="alert">{{ error }}</p>
+    <p v-else-if="!pokemon">Chargement de {{ species.name }}…</p>
+    <template v-else>
+      <img
+        :src="isHovered ? pokemonImageShiny : pokemonImageDefault"
+        :alt="pokemon.name"
+        class="card-img-top img-fluid p-3"
+        @mouseenter="isHovered = true"
+        @mouseleave="isHovered = false"
+        loading="lazy"
+      />
+      <div class="card-body pt-0">
+        <small class="text-body-secondary">#{{ pokemon.id.toString().padStart(3, '0') }}</small>
+        <h2 class="h5 mb-0 text-capitalize">{{ pokemon.name }}</h2>
+      </div>
+    </template>
   </article>
 </template>

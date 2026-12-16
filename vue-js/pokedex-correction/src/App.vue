@@ -1,15 +1,15 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
-import HomeView from './HomeView.vue'
+import PokemonPokedex from './Pokedex.vue'
 
 export default defineComponent({
   name: 'App',
-  components: { HomeView },
+  components: { PokemonPokedex },
 })
 </script>
 
 <template>
-  <HomeView />
+  <PokemonPokedex />
 </template>
 
 <style scoped></style>
