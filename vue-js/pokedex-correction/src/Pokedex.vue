@@ -5,15 +5,26 @@ import {capitalize, fetchUrl} from "@/services/utils.ts";
 import PokemonCard from "@/PokemonCard.vue";
 import type {IPokedex} from "@/interfaces/IPokedex.ts";
 import PokeballSpinner from "@/PokeballSpinner.vue";
+import type {IPokedexEntry} from "@/interfaces/IPokedexEntry.ts";
 
 export default defineComponent({
   name: 'Pokedex',
   components: {PokemonCard, PokeballSpinner},
   methods: {
-    capitalize
+    capitalize,
+    filterPokemons(): IPokedexEntry[] {
+      if (!this.pokedex) return [];
+      return this.pokedex.pokemon_entries.filter((p) =>
+          p.pokemon_species.name.includes(this.searchTerms.toLowerCase())
+      );
+    }
   },
   props: {
     url: {
+      type: String,
+      required: true,
+    },
+    searchTerms: {
       type: String,
       required: true,
     }
@@ -31,6 +42,11 @@ export default defineComponent({
           this.pokedex = pokedex;
         }
       });
+  },
+  computed: {
+    countPokemons(): number {
+      return this.filterPokemons().length;
+    }
   }
 });
 
@@ -40,8 +56,9 @@ export default defineComponent({
 
   <div class="mt-3">
     <div v-if="pokedex" class="row row-pokedex">
+      <p class="fw-bold fs-2 m-0">{{ countPokemons }} Pokémons</p>
       <div class="col-lg-2 col-md-3 col-12"
-           v-for="p in pokedex.pokemon_entries"
+           v-for="p in filterPokemons()"
            :key="p.entry_number">
         <PokemonCard
             :url="p.pokemon_species.url.replace('-species', '')"
