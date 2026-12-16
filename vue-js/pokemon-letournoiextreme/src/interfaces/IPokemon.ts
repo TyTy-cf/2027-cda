@@ -22,8 +22,8 @@ export interface IPokemon extends IApi {
   sprites: {
     other: {
       'official-artwork': {
-        front_shiny: string|null;
-        front_default: string|null;
+        front_shiny: string;
+        front_default: string;
       }
     }
   }

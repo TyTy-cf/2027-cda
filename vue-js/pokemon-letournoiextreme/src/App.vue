@@ -1,13 +1,13 @@
 <script setup lang="ts">
-
-import HomeView from '@/components/HomeView.vue';
-
+  import HomeView from "./components/HomeView.vue";
 </script>
 
 <template>
- 
- <HomeView />
-  
+
+  <HomeView></HomeView>
+
 </template>
 
-<style scoped></style>
+<style scoped>
+
+</style>

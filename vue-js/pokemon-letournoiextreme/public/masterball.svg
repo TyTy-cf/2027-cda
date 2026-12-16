@@ -1,0 +1,53 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Dégradés pour donner du volume -->
+    <radialGradient id="purple" cx="40%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#A866D9"/>
+      <stop offset="60%" stop-color="#7B3FB0"/>
+      <stop offset="100%" stop-color="#4A1F70"/>
+    </radialGradient>
+    <radialGradient id="pink" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#FF8FC8"/>
+      <stop offset="100%" stop-color="#D63C8A"/>
+    </radialGradient>
+    <radialGradient id="white" cx="35%" cy="40%" r="85%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#F0F0F0"/>
+      <stop offset="100%" stop-color="#C8C8C8"/>
+    </radialGradient>
+    <radialGradient id="button" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DADADA"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Moitié supérieure violette -->
+  <path d="M 8 100 A 92 92 0 0 1 192 100 Z" fill="url(#purple)"/>
+
+  <!-- Bosses roses de chaque côté -->
+  <circle cx="45" cy="58" r="17" fill="url(#pink)" stroke="#1A1A1A" stroke-width="3"/>
+  <circle cx="155" cy="58" r="17" fill="url(#pink)" stroke="#1A1A1A" stroke-width="3"/>
+
+  <!-- Lettre M blanche -->
+  <path d="M 76 66 L 76 30 L 88 30 L 100 47 L 112 30 L 124 30 L 124 66 L 113 66 L 113 46 L 100 63 L 87 46 L 87 66 Z"
+        fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Moitié inférieure blanche -->
+  <path d="M 8 100 A 92 92 0 0 0 192 100 Z" fill="url(#white)"/>
+
+  <!-- Bande noire centrale -->
+  <rect x="8" y="92" width="184" height="16" fill="#1A1A1A"/>
+
+  <!-- Contour noir -->
+  <circle cx="100" cy="100" r="92" fill="none" stroke="#1A1A1A" stroke-width="8"/>
+
+  <!-- Anneau noir du bouton -->
+  <circle cx="100" cy="100" r="30" fill="#1A1A1A"/>
+
+  <!-- Bouton blanc -->
+  <circle cx="100" cy="100" r="21" fill="url(#button)"/>
+  <circle cx="100" cy="100" r="13" fill="none" stroke="#BDBDBD" stroke-width="2"/>
+
+  <!-- Reflet -->
+  <ellipse cx="62" cy="40" rx="16" ry="8" fill="#FFFFFF" opacity="0.35" transform="rotate(-30 62 40)"/>
+</svg>

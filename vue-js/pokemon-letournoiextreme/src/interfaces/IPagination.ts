@@ -4,5 +4,5 @@ export interface IPagination {
   count: number;
   next: string;
   previous: string;
-  result: Array<IResource>;
+  results: Array<IResource>;
 }

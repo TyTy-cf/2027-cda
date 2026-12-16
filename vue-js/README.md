@@ -100,18 +100,13 @@ Afficher les 151 Pokémon de la première génération depuis l'API, avec des co
 - `PokemonCard` reçoit le Pokémon à afficher par une prop typée et obligatoire
 - `HomeView` affiche une `PokemonCard` par Pokémon
 
-### Rechercher et filtrer
+### Choix du Pokédex
 
-- Filtrer la liste en fonction du texte saisi dans le champ de recherche, sans tenir compte des majuscules
-- Afficher le nombre de résultats correspondant à la recherche
-- Afficher un message quand aucun Pokémon ne correspond
-
-### Capturer
-
-- Ajouter un bouton « Capturer » dans `PokemonCard`
-- Au clic, la carte prévient son parent ; c'est `HomeView` qui tient la liste des Pokémon capturés
-- Afficher le nombre de Pokémon capturés en haut de la page
-- Conserver les Pokémon capturés après un rechargement de la page
+- Créer `HomeView`, elle sera enfant de `App.vue`
+- Dans ce composant, récupérer les différents Pokédex existants via l'URL : `https://pokeapi.co/api/v2/pokedex?limit=35`
+- Identifier de quel type sera le JSON récupéré par cette URL, et le déclarer dans le `data`, la logique sera la même que pour `Pokedex.vue`
+- Le composant doit afficher une liste de bouton contenant les noms des pokédex, et au click sur l'un d'entre eux, affichera le pokédex en question
+  (PS : il faudra trèèèèèès probablement réutiliser le `Pokedex.vue` et lui donner l'information du Pokédex à afficher, PEUT-ÊTRE que le composant `Pokedex.vue` va devoir légèrement CHANGER !)
 
 ---
 

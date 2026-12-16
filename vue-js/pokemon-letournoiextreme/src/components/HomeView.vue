@@ -1,41 +1,40 @@
 <script lang="ts">
 
 import {defineComponent} from "vue";
-import type { IPokemon } from "../interfaces/IPokemon";
-import type { IPokedex } from "../interfaces/IPokedex";
+import {fetchUrl} from "@/services/utils.ts";
+import type {IResource} from "@/interfaces/IResource.ts";
+import type { IPokedex } from "../interfaces/IPokedex.ts";
+import Pokedex from "./Pokedex.vue";
 import {capitalize} from "@/services/utils.ts";
+import type { IPagination } from "@/interfaces/IPagination.ts";
 
 export default defineComponent({
   name: 'HomeView',
   methods: {
-    capitalize
+    capitalize,
   },
- // => Nom du composant
-  data() { // => propriétés réactives, elles représentent l'état initial, utilisable dans le <template>
+  components: {
+    Pokedex
+  },
+  data() { 
     return {
-      pokedex: null as IPokedex | null,
+      pokedexList: [] as IResource[],
+      selectedPokedex: null as string | null,
+      searchQuery: '' as string,
     }
   },
-  created(): void { // => Lifecycle, avant que le DOM ne soit chargé !
+  created(): void { 
 
-      fetch(`https://pokeapi.co/api/v2/pokedex/2`)
-        .then((response: Response) => {
-          if (response.ok) {
-            return response.json();
-          }
-        })
-        .then((pokedex) => {
-          if (pokedex.id) {
-            this.pokedex = pokedex;
+      fetchUrl<IPagination>('https://pokeapi.co/api/v2/pokedex?limit=35')
+        .then((pagination: IPagination) => {
+          if (pagination.count) {
+            this.pokedexList = pagination.results;
           }
         });
     
   },
-  computed: {
-    loading(): boolean {
-        return this.pokedex?.pokemon_entries.length !== 151;
-    }
-  }
+  
+  
 });
 
 </script>
@@ -44,8 +43,6 @@ export default defineComponent({
   <header>
     <img alt="pokedex logo du tournoi extrème" class="logo" src="/logo-poke.png" />
 
-
-
   <div class="greetings">
     <h1 class="yellow">Welcome to the Pokedex</h1>
   </div>
@@ -53,26 +50,21 @@ export default defineComponent({
   </header>
   <main>
 
+    
+    <select v-model="selectedPokedex" class="form-select">
+      <option v-for="pokedex in pokedexList" :key="pokedex.name" :value="pokedex.url">
+        {{ capitalize(pokedex.name) }}
+      </option>
+    </select>
 
-  <div class="mt-3">
-    <div v-if="loading">
-      <div class="d-flex justify-content-center">
-        <div class="spinner-border" role="status">
-          <span class="visually-hidden">Chargement...</span>
-        </div>
-      </div>
+    <div v-if="selectedPokedex">
+      <input type="text" class="form-control" placeholder="Search Pokémon..." v-model="searchQuery">
     </div>
-    <div v-else class="row">
-      <div class="col-lg-2 col-md-4 col-6"
-           v-for="p in pokedex?.pokemon_entries"
-           :key="p.entry_number"
-      >
-        
-        <p class="text-center">
-          {{ capitalize(p.pokemon_species.name) }}
-        </p>
-      </div>
-    </div>
+  
+
+  <Pokedex v-if="selectedPokedex" :key="selectedPokedex" :url="selectedPokedex" :search-query="searchQuery"/> 
+  <div v-else>
+    <p>Please select a Pokedex from the list.</p>
   </div>
   </main>
 
@@ -80,6 +72,7 @@ export default defineComponent({
 </template>
 
 <style scoped>
+
 header {
   display: flex;
   flex-direction: column;
@@ -109,5 +102,11 @@ header {
     place-items: flex-start;
     flex-wrap: wrap;
   }
+
+  input.form-control {
+  margin-bottom: 1rem;
+  margin-top: 1rem;
 }
+}
+
 </style>
