@@ -19,6 +19,7 @@ export default defineComponent({
       species: [] as IResource[],
       loading: true,
       error: '',
+      searchTerm: '',
     }
   },
   created() {
@@ -34,6 +35,12 @@ export default defineComponent({
         this.loading = false
       })
   },
+  methods: {
+    filterSpecies(searchTerm: string) {
+      const term = searchTerm.toLowerCase()
+      return this.species.filter((s) => s.name.toLowerCase().includes(term))
+    },
+  },
 })
 </script>
 
@@ -45,7 +52,17 @@ export default defineComponent({
     </div>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <div v-else class="row">
-      <div v-for="s in species" :key="s.url" class="col-12 col-lg-2 mb-3">
+      <form class="mb-3" role="search">
+        <input
+          id="search"
+          type="text"
+          class="form-control"
+          v-model="searchTerm"
+          placeholder="Nom ou numéro du Pokémon"
+          aria-label="Nom ou numéro du Pokémon"
+        />
+      </form>
+      <div v-for="s in filterSpecies(searchTerm)" :key="s.url" class="col-12 col-lg-2 mb-3">
         <PokemonCard :species="s" />
       </div>
     </div>

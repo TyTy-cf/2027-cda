@@ -16,7 +16,7 @@ export default defineComponent({
     }
   },
   created() {
-    fetchData<IPagination>('https://pokeapi.co/api/v2/pokedex')
+    fetchData<IPagination>('https://pokeapi.co/api/v2/pokedex?offset=0&limit=35')
       .then((page) => {
         this.page = page
       })
@@ -38,14 +38,19 @@ export default defineComponent({
     <p v-if="error">{{ error }}</p>
 
     <template v-else-if="page">
-      <h1>Pokédex : {{ currentPokedex?.name }}</h1>
+      <div class="d-flex justify-content-start align-items-center mb-3 fs-2 fw-bold">
+        <h1>Pokédex</h1>
 
-      <select v-model="selectedPokedex">
-        <option v-for="(pokedex, index) in page.results" :key="pokedex.name" :value="index">
-          {{ pokedex.name }}
-        </option>
-      </select>
-
+        <select
+          v-model="selectedPokedex"
+          class="form-select ms-3 fs-2 fw-bold"
+          aria-label="Sélection du Pokédex"
+        >
+          <option v-for="(pokedex, index) in page.results" :key="pokedex.name" :value="index">
+            {{ pokedex.name }}
+          </option>
+        </select>
+      </div>
       <PokemonPokedex v-if="currentPokedex" :key="selectedPokedex" :pokedex="currentPokedex" />
     </template>
     <p v-else>Chargement…</p>

@@ -16,17 +16,21 @@ export default defineComponent({
   data() {
     return { isHovered: false, pokemon: null as IPokemon | null, error: '' }
   },
-  async created() {
-    try {
-      const species = await fetchData<IPokemonSpecies>(this.species.url)
-      const variety = species.varieties.find((v) => v.is_default)
-      if (!variety) throw new Error('Variété introuvable.')
+  created() {
+    fetchData<IPokemonSpecies>(this.species.url)
+      .then((species) => {
+        const variety = species.varieties.find((v) => v.is_default)
+        if (!variety) throw new Error('Variété introuvable.')
 
-      this.pokemon = await fetchData<IPokemon>(variety.pokemon.url)
-    } catch (error) {
-      this.error = `Impossible de charger ${this.species.name}.`
-      console.error(error)
-    }
+        return fetchData<IPokemon>(variety.pokemon.url)
+      })
+      .then((pokemon) => {
+        this.pokemon = pokemon
+      })
+      .catch((error) => {
+        this.error = 'Impossible de charger le Pokédex.'
+        console.error(error)
+      })
   },
   computed: {
     pokemonImageDefault(): string | undefined {
