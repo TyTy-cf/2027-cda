@@ -7,6 +7,10 @@ interface ISprite {
       front_default?: string;
       front_shiny?: string;
     };
+    'official-artwork': {
+      front_default?: string;
+      front_shiny?: string;
+    };
   };
   front_default?: string;
   front_shiny?: string;
@@ -39,7 +43,7 @@ export interface IPokemon {
   abilities: IPokemonAbility[];
   moves?: IPokemonMove[];
   species?: IResource;
-  sprites: ISprite[];
+  sprites: ISprite;
   stats: IPokemonStat[];
   types?: IType[]
 }
