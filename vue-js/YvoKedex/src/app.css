@@ -1,0 +1,12 @@
+:root {
+  --bs-body-bg: #080F1F;
+  --bs-body-color: #F5F7FF;
+  --bs-secondary-color: #94A3B8;
+  --bs-primary: #00CFFF;
+  --bs-secondary: #FF3038;
+  --bs-secondary-rgb: 255, 48, 56;
+}
+
+.card {
+  --bs-card-bg: #111C33;
+}

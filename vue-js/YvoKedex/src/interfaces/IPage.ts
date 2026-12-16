@@ -4,5 +4,5 @@ export interface IPage {
   count: number;
   next: string|null
   previous: string|null;
-  result: Array<IResource>;
+  results: Array<IResource>;
 }

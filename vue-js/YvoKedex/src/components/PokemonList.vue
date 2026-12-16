@@ -7,22 +7,31 @@ export default defineComponent({
   name: "PokemonList",
   components: {PokemonCard},
   props: {
+    url: {
+      type: String,
+      require: true,
+    }
   },
   data() {
     return {
       search: '',
       pokedex: null as IPokedex|null,
       loadedNb: 0,
+      caught_list: [] as number[],
     }
   },
   created() {
-    fetch(`https://pokeapi.co/api/v2/pokedex/2/`)
-      .then((response: Response) => {
-        return response.json();
-      })
-      .then((pokedex: IPokedex) => {
-        this.pokedex = pokedex;
-      })
+    this.caught_list = JSON.parse(<string>localStorage.getItem("caught_list"));
+
+    if (this.url) {
+      fetch(this.url)
+        .then((response: Response) => {
+          return response.json();
+        })
+        .then((pokedex: IPokedex) => {
+          this.pokedex = pokedex;
+        })
+    }
   },
   computed: {
     loading() {
@@ -35,6 +44,18 @@ export default defineComponent({
     },
     increaseLoaded() {
       this.loadedNb ++;
+    },
+    catchPkmn(pokemon_id: number) {
+      if (!this.caught_list.includes(pokemon_id)) {
+        this.caught_list.push(pokemon_id);
+      }
+      else {
+        const index = this.caught_list.indexOf(pokemon_id);
+        if (index > -1) {
+          this.caught_list.splice(index, 1);
+        }
+      }
+      localStorage['caught_list'] = JSON.stringify(this.caught_list);
     }
   }
 })
@@ -42,12 +63,11 @@ export default defineComponent({
 
 <template>
   <div v-show="!loading" class="">
-    <div class="input-group">
+    <div class="input-group mb-4">
       <input type="text" class="form-control" v-model="search" placeholder="Géronimo, Charapuce....">
     </div>
-    <div class="p">{{ search }}</div>
-    <div v-if="pokedex" class="row row-gap-3">
-      <PokemonCard v-for="p in pokedex.pokemon_entries" :key="p.entry_number" :url="getPokemonUrl(p.pokemon_species.url)" @loaded="increaseLoaded"/>
+    <div v-if="pokedex" class="row row-gap-4">
+      <PokemonCard v-for="p in pokedex.pokemon_entries" :key="p.entry_number" :url="getPokemonUrl(p.pokemon_species.url)" :search="search" :caught_list="caught_list" @loaded="increaseLoaded" @caught="catchPkmn"/>
     </div>
   </div>
 
