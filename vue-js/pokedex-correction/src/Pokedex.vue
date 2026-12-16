@@ -1,28 +1,31 @@
 <script lang="ts">
 
 import {defineComponent} from "vue";
-import {capitalize} from "@/services/utils.ts";
+import {capitalize, fetchUrl} from "@/services/utils.ts";
 import PokemonCard from "@/PokemonCard.vue";
 import type {IPokedex} from "@/interfaces/IPokedex.ts";
+import PokeballSpinner from "@/PokeballSpinner.vue";
 
 export default defineComponent({
   name: 'Pokedex',
-  components: {PokemonCard},
+  components: {PokemonCard, PokeballSpinner},
   methods: {
     capitalize
   },
+  props: {
+    url: {
+      type: String,
+      required: true,
+    }
+  },
   data() {
     return {
-      pokedex: null as IPokedex | null,
+      pokedex: null as IPokedex|null,
     }
   },
   created(): void {
-    fetch(`https://pokeapi.co/api/v2/pokedex/2/`)
-      .then((response: Response) => {
-        if (response.ok) {
-          return response.json();
-        }
-      })
+    if (!this.url) return;
+    fetchUrl<IPokedex>(this.url)
       .then((pokedex: IPokedex) => {
         if (pokedex.id) {
           this.pokedex = pokedex;
@@ -35,29 +38,29 @@ export default defineComponent({
 
 <template>
 
-  <h1>Pokédex Gen 1</h1>
-
   <div class="mt-3">
-
-    <div v-if="pokedex" class="row">
+    <div v-if="pokedex" class="row row-pokedex">
       <div class="col-lg-2 col-md-3 col-12"
            v-for="p in pokedex.pokemon_entries"
            :key="p.entry_number">
-        <PokemonCard :url="p.pokemon_species.url.replace('-species', '')">
+        <PokemonCard
+            :url="p.pokemon_species.url.replace('-species', '')"
+            :entry="p.entry_number">
         </PokemonCard>
       </div>
     </div>
     <div v-else>
-      <div class="d-flex justify-content-center">
-        <div class="spinner-border" role="status">
-          <span class="visually-hidden">Chargement...</span>
-        </div>
-      </div>
+      <PokeballSpinner ball="super" fullscreen></PokeballSpinner>
     </div>
   </div>
 
 </template>
 
 <style scoped>
+
+.row-pokedex > * {
+  padding-top: calc(var(--bs-gutter-x) * .5);
+  padding-bottom: calc(var(--bs-gutter-x) * .5);
+}
 
 </style>
