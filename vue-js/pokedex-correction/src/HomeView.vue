@@ -43,7 +43,7 @@ export default defineComponent({
 
         <select
           v-model="selectedPokedex"
-          class="form-select ms-3 fs-2 fw-bold"
+          class="form-select ms-3"
           aria-label="Sélection du Pokédex"
         >
           <option v-for="(pokedex, index) in page.results" :key="pokedex.name" :value="index">
@@ -57,4 +57,4 @@ export default defineComponent({
   </div>
 </template>
 
-<style scoped src="./style/loader.css"></style>
+<style scoped src="./style/index.css"></style>

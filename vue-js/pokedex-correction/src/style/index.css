@@ -1,0 +1,7 @@
+@import './loader.css';
+@import './pokemonCard.css';
+@import './text.css';
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}

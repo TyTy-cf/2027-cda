@@ -14,7 +14,12 @@ export default defineComponent({
     },
   },
   data() {
-    return { isHovered: false, pokemon: null as IPokemon | null, error: '' }
+    return {
+      isHovered: false,
+      pokemon: null as IPokemon | null,
+      error: '',
+      isSelected: false,
+    }
   },
   created() {
     fetchData<IPokemonSpecies>(this.species.url)
@@ -48,26 +53,49 @@ export default defineComponent({
       )
     },
   },
+  methods: {
+    toggleSelected() {
+      this.isSelected = !this.isSelected
+    },
+  },
 })
 </script>
 
 <template>
-  <article class="card h-100 text-center shadow-sm">
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-else-if="!pokemon">Chargement de {{ species.name }}…</p>
-    <template v-else>
+  <article
+    class="card h-100 text-center shadow-sm pokemon-card"
+    :class="{ 'captured-pokemon': isSelected }"
+  >
+    <button
+      type="button"
+      class="btn p-0 h-100 w-100 position-relative"
+      :aria-pressed="isSelected"
+      @click="toggleSelected"
+    >
       <img
-        :src="isHovered ? pokemonImageShiny : pokemonImageDefault"
-        :alt="pokemon.name"
-        class="card-img-top img-fluid p-3"
-        @mouseenter="isHovered = true"
-        @mouseleave="isHovered = false"
-        loading="lazy"
+        v-if="isSelected"
+        src="./assets/capture-ball.svg"
+        alt="Pokémon capturé"
+        width="32"
+        height="32"
+        class="position-absolute top-0 start-100 translate-middle pe-none"
       />
-      <div class="card-body pt-0">
-        <small class="text-body-secondary">#{{ pokemon.id.toString().padStart(3, '0') }}</small>
-        <h2 class="h5 mb-0 text-capitalize">{{ pokemon.name }}</h2>
-      </div>
-    </template>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <p v-else-if="!pokemon">Chargement de {{ species.name }}…</p>
+      <template v-else>
+        <img
+          :src="isHovered ? pokemonImageShiny : pokemonImageDefault"
+          :alt="pokemon.name"
+          class="card-img-top img-fluid p-3"
+          @mouseenter="isHovered = true"
+          @mouseleave="isHovered = false"
+          loading="lazy"
+        />
+        <div class="card-body pt-0">
+          <small class="text-body-secondary">#{{ pokemon.id.toString().padStart(3, '0') }}</small>
+          <h2 class="h5 mb-0 text-capitalize text-clamp fw-bold ">{{ pokemon.name }}</h2>
+        </div>
+      </template>
+    </button>
   </article>
 </template>

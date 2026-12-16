@@ -68,5 +68,3 @@ export default defineComponent({
     </div>
   </div>
 </template>
-
-<style scoped src="./style/loader.css"></style>
