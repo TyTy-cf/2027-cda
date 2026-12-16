@@ -11,16 +11,7 @@ import {
 } from 'vue'
 import type { IPagination } from './Interfaces/IPagination'
 import type { IPokemon } from './Interfaces/IPokemon'
-import {
-  api,
-  isNational,
-  pageNumber,
-  pageUrl,
-  loadIndex,
-  loadPage,
-  loadPokemon,
-  request,
-} from './catalog'
+import { api, firstPage, loadIndex, loadPage, loadPokemon, request } from './catalog'
 import { provideTeam } from './composables/useTeam'
 import MyTeam from './components/MyTeam.vue'
 import PokemonDetails from './components/PokemonDetails.vue'
@@ -32,7 +23,6 @@ provideTeam()
 
 const artworkGeneration = ref(0)
 const shiny = ref(false)
-const first = pageUrl('', 1)
 const dex = ref('')
 const choices = shallowRef<IPagination>()
 const page = shallowRef<IPagination>()
@@ -97,11 +87,8 @@ async function navigate(url: string | null, selected = dex.value) {
     details.value = {}
     if (selected !== dex.value) searchIndex.value = undefined
     searchError.value = false
-    const changingPage = !!page.value && dex.value === selected
     page.value = result
     offset.value = Number(new URL(url).searchParams.get('offset'))
-    if (isNational(selected) && changingPage)
-      artworkGeneration.value = pageNumber(selected, offset.value)
     dex.value = selected
     window.scrollTo(0, 0)
   } catch {
@@ -167,7 +154,7 @@ async function showRoute() {
     if (!visitedList) {
       visitedList = true
       loadChoices()
-      navigate(first)
+      navigate(firstPage)
     }
     await nextTick()
     window.scrollTo(0, listScroll)
@@ -242,7 +229,7 @@ onUnmounted(() => {
           "
           :offset="offset"
           @navigate="navigate"
-          @select-dex="(selected) => navigate(selected || first, selected)"
+          @select-dex="(selected) => navigate(selected || firstPage, selected)"
         >
           <button v-if="!choices && !busy" class="mb-3" @click="loadChoices">
             Retry Pokédex list

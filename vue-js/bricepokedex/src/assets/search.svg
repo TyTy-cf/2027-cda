@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#1b2b40"
+  stroke-width="2.5"
+>
+  <circle cx="10" cy="10" r="7" />
+  <path d="m15 15 6 6" />
+</svg>

@@ -1,10 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { isNational, pageCount, pageNumber, pageUrl } from '../catalog'
+import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import type { IPagination } from '../Interfaces/IPagination'
 
 import { useTeam, teamLimit } from '../composables/useTeam'
 import GenerationSelect from './GenerationSelect.vue'
+const anchor = useTemplateRef('navAnchor')
+const pinned = ref(false)
+const observer = new IntersectionObserver(([entry]) => {
+  pinned.value = !!entry && entry.boundingClientRect.top < 0 && !entry.isIntersecting
+})
+onMounted(() => {
+  if (anchor.value) observer.observe(anchor.value)
+})
+onUnmounted(() => observer.disconnect())
+
 const { team } = useTeam()
 const query = defineModel<string>('query', { required: true })
 const generation = defineModel<number>('generation', { required: true })
@@ -22,21 +31,6 @@ const emit = defineEmits<{
   selectDex: [url: string]
 }>()
 
-const currentPage = computed(() => pageNumber(props.dex, props.offset))
-const pages = computed(() => {
-  const total = pageCount(props.dex, props.page?.count ?? 0)
-  const first = Math.max(1, Math.min(currentPage.value - 4, total - 8))
-  return Array.from({ length: Math.min(9, total) }, (_, i) => first + i)
-})
-
-function goToPage(number: number) {
-  if (number === currentPage.value) {
-    if (isNational(props.dex)) generation.value = number
-    return
-  }
-  emit('navigate', pageUrl(props.dex, number))
-}
-
 function changeDex(event: Event) {
   const select = event.target as HTMLSelectElement
   const selected = select.value
@@ -47,32 +41,11 @@ function changeDex(event: Event) {
 
 <template>
   <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
-    <div>
-      <div class="label">
-        <select aria-label="Pokédex" :disabled="busy" :value="dex" @change="changeDex">
-          <option value="">All Pokémon</option>
-          <option v-for="choice in choices?.results" :key="choice.url" :value="choice.url">
-            {{ choice.name.replaceAll('-', ' ') }}
-          </option>
-        </select>
-      </div>
-      <h2 class="mb-0 fw-bold">
-        Pokémon <small>{{ count }}</small>
-      </h2>
-    </div>
+    <h2 class="mb-0 fw-bold">
+      Pokémon <small>{{ count }}</small>
+    </h2>
     <label class="dex-search">
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        aria-hidden="true"
-      >
-        <circle cx="10" cy="10" r="7" />
-        <path d="m15 15 6 6" />
-      </svg>
+      <img src="../assets/search.svg" width="20" height="20" alt="" />
       <input
         type="search"
         v-model="query"
@@ -95,26 +68,35 @@ function changeDex(event: Event) {
     </div>
   </div>
   <slot />
-  <nav v-if="page && !query.trim()" aria-label="Pokémon pages">
-    <button :disabled="busy || !page.previous" @click="emit('navigate', page.previous)">
+  <div ref="navAnchor" class="nav-anchor" aria-hidden="true"></div>
+  <nav :class="{ pinned }" aria-label="Pokédex navigation">
+    <button
+      v-if="page && !query.trim()"
+      :disabled="busy || !page.previous"
+      @click="emit('navigate', page.previous)"
+    >
       ← Previous
     </button>
-    <div v-if="pages.length > 1" class="page-buttons">
-      <button
-        v-for="number in pages"
-        :key="number"
-        :disabled="busy"
-        :aria-label="'Page ' + number"
-        :aria-current="number === currentPage ? 'page' : undefined"
-        @click="goToPage(number)"
-      >
-        {{ number }}
-      </button>
-    </div>
-    <span aria-live="polite"
+    <label class="dex-picker">
+      <img src="../assets/pokeball.svg" width="22" height="22" alt="" />
+      <select aria-label="Pokédex" :disabled="busy" :value="dex" @change="changeDex">
+        <option value="">All Pokémon</option>
+        <option v-for="choice in choices?.results" :key="choice.url" :value="choice.url">
+          {{ choice.name.replaceAll('-', ' ') }}
+        </option>
+      </select>
+    </label>
+    <span v-if="page && !query.trim()" aria-live="polite"
       >{{ offset + (page.results.length ? 1 : 0) }}–{{ offset + page.results.length }} /
       {{ page.count }}</span
     >
-    <button :disabled="busy || !page.next" @click="emit('navigate', page.next)">Next →</button>
+    <span v-else-if="query.trim()" aria-live="polite">{{ count }} results</span>
+    <button
+      v-if="page && !query.trim()"
+      :disabled="busy || !page.next"
+      @click="emit('navigate', page.next)"
+    >
+      Next →
+    </button>
   </nav>
 </template>
