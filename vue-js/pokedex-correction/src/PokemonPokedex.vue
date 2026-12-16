@@ -21,11 +21,13 @@ export default defineComponent({
       loading: true,
       error: '',
       searchTerm: '',
-      pokemonTeam: JSON.parse(localStorage.getItem('pokemonTeam') ?? '[]') as IPokemon[],
+      pokemonTeam: [] as IPokemon[],
       showTeam: false,
     }
   },
   created() {
+    this.pokemonTeam = this.getStoredTeam()
+
     fetchData<IPokedex>(this.pokedex.url)
       .then((pokedex) => {
         this.species = pokedex.pokemon_entries.map((entry) => entry.pokemon_species)
@@ -69,8 +71,15 @@ export default defineComponent({
         this.pokemonTeam.push(pokemon)
       }
     },
-    showMyTeam(pokemon: IPokemon): boolean {
-      return this.pokemonTeam.some((p) => p.id === pokemon.id)
+    isInTeam(species: IResource): boolean {
+      return this.pokemonTeam.some((pokemon) => pokemon.species.url === species.url)
+    },
+    getStoredTeam(): IPokemon[] {
+      try {
+        return JSON.parse(localStorage.getItem('pokemonTeam') ?? '[]')
+      } catch {
+        return []
+      }
     },
   },
 })
@@ -94,7 +103,12 @@ export default defineComponent({
           aria-label="Nom ou numéro du Pokémon"
         />
       </form>
-      <button v-if="pokemonTeam.length > 0" type="button" class="btn btn-success mb-3" @click="showTeam = !showTeam">
+      <button
+        v-if="pokemonTeam.length > 0"
+        type="button"
+        class="btn btn-success mb-3"
+        @click="showTeam = !showTeam"
+      >
         {{ showTeam ? 'Voir le Pokédex' : `Voir mon équipe (${pokemonTeam.length})` }}
       </button>
       <div
@@ -105,7 +119,7 @@ export default defineComponent({
         <PokemonCard
           :species="singleSpecies"
           @toggle-pokemon="togglePokemon"
-          :is-selected="pokemonTeam.some((p) => p.species.url === singleSpecies.url)"
+          :is-selected="isInTeam(singleSpecies)"
         />
       </div>
     </div>
