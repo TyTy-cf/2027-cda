@@ -1,12 +1,14 @@
 <script lang="ts">
 import {defineComponent} from 'vue'
+import TypeComponent from "@/TypeComponent.vue";
 import type {IPokemon} from "@/interfaces/IPokemon.ts";
 import {capitalize, fetchUrl, formatId} from "@/services/utils.ts";
 import PokeballSpinner from "@/PokeballSpinner.vue";
+import AbilityComponent from "@/AbilityComponent.vue";
 
 export default defineComponent({
   name: "PokemonDetail",
-  components: {PokeballSpinner},
+  components: {PokeballSpinner, TypeComponent, AbilityComponent},
   emits: ['resetPokemon'],
   props: {
     url: {
@@ -99,7 +101,14 @@ export default defineComponent({
             </tr>
           </tbody>
         </table>
+        <div>
+          <TypeComponent v-for="type in pokemon.types" :key="type.type.name" :url="type.type.url" />
+        </div>
+        <div>
+          <AbilityComponent v-for="ability in pokemon.abilities" :key="ability.ability.name" :url="ability.ability.url" />
+        </div>
       </div>
+      
     </div>
   </div>
   <div v-else>
