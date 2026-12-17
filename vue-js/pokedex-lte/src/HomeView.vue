@@ -34,7 +34,7 @@ export default defineComponent({
 
   <div class="d-flex">
     <div class="d-flex align-items-center">
-      <img src="/logo-poke.png" alt="Pokédex Icon" class="me-3" />
+      <img src="../public/logo-poke.png" alt="Pokédex Logo" class="img-fluid logo">
       <h1>Pokédex</h1>
     </div>
     <div v-if="pokedexes.length > 0" class="d-flex">
@@ -67,17 +67,19 @@ export default defineComponent({
 
 <style scoped>
 
-img {
-  height: 4rem;
-  width: auto;
-}
-
 h1 {
-  font-size: 2rem;
+  font-size: 4rem;
 }
 
 .form-select, .form-control {
-  font-size: 1rem;
+  font-size: 1.5rem;
+}
+
+.logo {
+  height: clamp(4rem, 12vw, 8rem);
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 </style>

@@ -1,32 +1,113 @@
 <script lang="ts">
-import { defineComponent } from 'vue';
-import PokeballSpinner from "@/PokeballSpinner.vue";    
-import type { IPokemon } from "@/interfaces/IPokemon.ts";
-import { fetchUrl } from "@/services/utils.ts";
+import {defineComponent} from 'vue'
+import type {IPokemon} from "@/interfaces/IPokemon.ts";
+import {capitalize, fetchUrl, formatId} from "@/services/utils.ts";
+import PokeballSpinner from "@/PokeballSpinner.vue";
 
 export default defineComponent({
   name: "PokemonDetail",
   components: {PokeballSpinner},
-  emits: ["resetPokemon"],
+  emits: ['resetPokemon'],
   props: {
     url: {
       type: String,
-      required: true
-    }
+      required: true,
+    },
   },
   data() {
     return {
       pokemon: null as IPokemon|null,
-      selectedPokemon: null as IPokemon|null
+      isHover: Boolean(false),
+    }
+  },
+  methods: {
+    formatId,
+    capitalize,
+    resetPokemon(): void {
+      this.$emit('resetPokemon', null);
+    },
+    getStats(stats: string): number {
+      let statValue: number = 0;
+      if (!this.pokemon) return statValue;
+      for (const stat of this.pokemon.stats) {
+        if (stat.stat.name === stats) {
+          statValue = stat.base_stat;
+        }
+      }
+      return statValue;
     }
   },
   created(): void {
-    fetchUrl<IPokemon>(this.url)
-      .then((pokemon: IPokemon) => {
-        this.pokemon = pokemon;
-      });
-  }
-}); 
-
+    if (this.url) {
+      fetchUrl<IPokemon>(this.url)
+        .then((pokemon: IPokemon) => {
+          if (pokemon.id) {
+            this.pokemon = pokemon;
+          }
+        });
+    }
+  },
+})
 </script>
 
+<template>
+
+  <div v-if="pokemon">
+    <div class="d-flex">
+      <div class="ms-0 my-auto">
+        <button class="btn btn-primary" @click="resetPokemon">
+         Retour au Pokédex
+        </button>
+      </div>
+      <h2 class="mx-auto">
+        <p class="text-center pokemon-title fw-bold">
+          {{ capitalize(pokemon.name) }} <span class="text-muted">#{{ formatId(pokemon.id) }}</span>
+        </p>
+      </h2>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 col-12">
+        <img class="img-fluid"
+             @mouseenter="isHover = true"
+             @mouseleave="isHover = false"
+             :src="isHover
+             ? pokemon.sprites.other['official-artwork'].front_shiny
+             : pokemon.sprites.other['official-artwork'].front_default"
+        />
+      </div>
+      <div class="col-md-6 col-12">
+        <table class="table table-striped table-borderless text-center">
+          <thead>
+            <tr>
+              <td>HP</td>
+              <td>ATK</td>
+              <td>DEF</td>
+              <td>SPA</td>
+              <td>SPD</td>
+              <td>SPE</td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ getStats('hp') }}</td>
+              <td>{{ getStats('attack') }}</td>
+              <td>{{ getStats('defense') }}</td>
+              <td>{{ getStats('special-attack') }}</td>
+              <td>{{ getStats('special-defense') }}</td>
+              <td>{{ getStats('speed') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div v-else>
+    <PokeballSpinner ball="hyper" size="3rem"></PokeballSpinner>
+  </div>
+
+</template>
+
+<style scoped>
+
+</style>

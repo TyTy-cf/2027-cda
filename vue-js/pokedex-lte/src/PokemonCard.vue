@@ -9,13 +9,7 @@ import {CatchService} from "@/services/catch-service.ts";
 export default defineComponent({
   name: "PokemonCard",
   components: {PokeballSpinner},
-  methods: {
-    capitalize,
-    formatId,
-    caught(id: number): void {
-      this.catchService.catchPokemon(id);
-    }
-  },
+  emits: ['selectedPokemon'],
   props: {
     url: {
       type: String,
@@ -31,6 +25,16 @@ export default defineComponent({
       pokemon: null as IPokemon|null,
       isHover: Boolean(false),
       catchService: new CatchService(),
+    }
+  },
+  methods: {
+    capitalize,
+    formatId,
+    caught(id: number): void {
+      this.catchService.catchPokemon(id);
+    },
+    updateSelection(id: number): void {
+      this.$emit('selectedPokemon', id);
     }
   },
   created(): void {
@@ -62,7 +66,7 @@ export default defineComponent({
            : pokemon.sprites.other['official-artwork'].front_default"
     />
     <p class="text-center text-muted p-0 m-0">#{{ formatId(entry) }} ({{ formatId(pokemon.id) }}) </p>
-    <p class="text-center pokemon-title fw-bold">
+    <p class="text-center pokemon-title fw-bold c-pointer" @click="updateSelection(pokemon.id)">
       {{ capitalize(pokemon.name) }}
     </p>
   </div>
@@ -73,6 +77,14 @@ export default defineComponent({
 </template>
 
 <style scoped>
+
+.c-pointer {
+  cursor: pointer;
+}
+
+.c-pointer:hover {
+  text-decoration: underline;
+}
 
 .pokemon-card {
   background-color: #F0F0F0;
@@ -91,8 +103,6 @@ export default defineComponent({
     cursor: pointer;
   }
 }
-
-
 
 
 </style>
