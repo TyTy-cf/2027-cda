@@ -19,7 +19,7 @@ export default defineComponent({
       require: true,
     },
   },
-  emits: ['loaded', 'caught'],
+  emits: ['loaded', 'caught', 'see-details'],
   data() {
     return {
       pokemon: null as IPokemon|null,
@@ -97,6 +97,7 @@ export default defineComponent({
           <h5 class="card-title col-auto">{{ pokemon.name }}</h5>
         </div>
       </div>
+      <a class="btn btn-primary z-2" @click="$emit('see-details', pokemon.id)">See details</a>
       <a class="btn p-0 m-0 stretched-link" @click="caught = !caught; $emit('caught', pokemon.id)"></a>
     </div>
   </div>
