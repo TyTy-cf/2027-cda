@@ -1,7 +1,7 @@
 <script lang="ts">
 
 import {defineComponent} from "vue";
-import {capitalize, filterPokemon} from "@/services/utils.ts";
+import {capitalize} from "@/services/utils.ts";
 import PokemonCard from "@/components/PokemonCard.vue";
 import type {IPokedex} from "@/interfaces/IPokedex.ts";
 
@@ -9,8 +9,7 @@ export default defineComponent({
   name: 'Pokedex',
   components: {PokemonCard},
   methods: {
-    capitalize,
-    filterPokemon
+    capitalize
   },
   data() {
     return {
@@ -52,7 +51,7 @@ export default defineComponent({
 
     <div v-if="pokedex" class="row g-3">
       <div class="col-lg-2 col-md-3 col-12"
-           v-for="p in filterPokemon(pokedex.pokemon_entries, searchQuery)"
+           v-for="p in pokedex.pokemon_entries.filter(pokemon => pokemon.pokemon_species.name.toLowerCase().includes(searchQuery.toLowerCase()))"
            :key="p.entry_number">
         <PokemonCard :url="p.pokemon_species.url.replace('-species', '')">
         </PokemonCard>
