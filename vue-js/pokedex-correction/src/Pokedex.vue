@@ -6,7 +6,6 @@ import PokemonCard from "@/PokemonCard.vue";
 import type {IPokedex} from "@/interfaces/IPokedex.ts";
 import PokeballSpinner from "@/PokeballSpinner.vue";
 import type {IPokedexEntry} from "@/interfaces/IPokedexEntry.ts";
-import type {IPokemon} from "@/interfaces/IPokemon.ts";
 import PokemonDetail from "@/PokemonDetail.vue";
 
 export default defineComponent({
