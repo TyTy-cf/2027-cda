@@ -3,10 +3,12 @@ import {defineComponent} from 'vue'
 import type {IPokemon} from "@/interfaces/IPokemon.ts";
 import {capitalize, fetchUrl, formatId} from "@/services/utils.ts";
 import PokeballSpinner from "@/PokeballSpinner.vue";
+import PokemonCard from "@/PokemonCard.vue";
+import PokemonType from "@/PokemonType.vue";
 
 export default defineComponent({
   name: "PokemonDetail",
-  components: {PokeballSpinner},
+  components: {PokemonType, PokemonCard, PokeballSpinner},
   emits: ['resetPokemon'],
   props: {
     url: {
@@ -100,7 +102,13 @@ export default defineComponent({
           </tbody>
         </table>
       </div>
-    </div>
+      <PokemonType
+        :url=""
+        :entry="p.entry_number"
+        :key="p.name_icon"
+
+      ></PokemonType>
+       </div>
   </div>
   <div v-else>
     <PokeballSpinner ball="hyper" size="3rem"></PokeballSpinner>
