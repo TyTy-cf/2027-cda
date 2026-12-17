@@ -114,25 +114,34 @@ Afficher les 151 Pokémon de la première génération depuis l'API, avec des co
 
 ## Objectif
 
-Mettre en place une relation parent-enfant : un composant parent affiche des boutons, et chaque bouton affiche le Pokédex correspondant. Tout est écrit en **Options API**.
+Afficher la page de détail d'un Pokémon.
 
-### Le composant enfant
+- Au clic sur un élément `PokemonCard` (depuis l'enfant)
+- Remonter l'info de la card cliquée (id?) au parent (le `Pokedex`)
+- Dans le parent, si une card est cliquée, alors on masque la partie `Pokedex` et on affiche un nouveau composant : `PokemonDetail`
+- Ce composant utilise l'URL : `https://pokeapi.co/api/v2/pokemon/${id}/`
+- Il affichera des infos relative au Pokémon, abilities, types, et stats en plus des infos de la Card
 
-- Créer un composant `PokedexList` qui reçoit en prop le nom d'un Pokédex
-- Il charge les entrées de ce Pokédex depuis l'API et les affiche : numéro dans le Pokédex et nom du Pokémon
-- Il gère les états de chargement et d'erreur
-- Quand la prop change, il recharge les données du nouveau Pokédex
+---
 
-### Le composant parent
+# 6. La composition API !
 
-- Créer un composant `PokedexSelector` qui affiche un bouton par Pokédex, pour au moins trois Pokédex régionaux de votre choix
-- Au clic sur un bouton, le parent affiche `PokedexList` avec le bon Pokédex
-- Le bouton du Pokédex affiché est mis en évidence
-- Aucun Pokédex n'est affiché tant qu'aucun bouton n'a été cliqué : afficher un message à la place
+## Objectif
 
-### Compléter
+Sur la page de détail d'un Pokémon (component :  `PokemonDetail`)
 
-- `PokedexList` prévient son parent du nombre d'entrées chargées ; le parent affiche ce nombre à côté du titre du Pokédex
-- Afficher `PokedexSelector` sous la liste de la page d'accueil
+- Afficher les images des types du Pokémon
+
+
+### 6.1 Faire un component "PokemonType"
+
+
+Ce component doit afficher une image d'un type de Pokémon, à partir de son URL (`https://pokeapi.co/api/v2/type/12/`)
+
+
+### 6.2 Dans `PokemonDetail`
+
+
+Boucler sur la propriété `types` de l'interface `IPokemon` et afficher dans la vue le component `PokemonType`corespondant
 
 ---
