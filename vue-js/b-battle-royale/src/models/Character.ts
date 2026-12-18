@@ -1,21 +1,25 @@
-import { IStats } from '../interface/IStats'
+import { generateName } from '@/utils/generateName'
+import type { IStats } from '../interface/IStats'
 
-abstract class Character {
+export abstract class Character {
   protected id: number
-  protected name: string
+  protected name: string = generateName()
   protected stats: IStats
   protected level: number = 1
   protected TotalNumberofKills: number
   protected numberOfKillsSinceLastLevelUp: number
   protected health: number
 
-  constructor(id: number, name: string, stats: IStats) {
-    this.id = id
-    this.name = name
+  constructor(stats: IStats) {
+    this.id = Math.floor(Math.random() * 100000000000000000)
     this.stats = stats
     this.TotalNumberofKills = 0
     this.numberOfKillsSinceLastLevelUp = 0
     this.health = stats.lifePoints
+  }
+
+  public getClassName(): string {
+    return this.constructor.name
   }
 
   public getId(): number {
@@ -57,7 +61,6 @@ abstract class Character {
   public levelUp(): void {
     this.resetKillsSinceLastLevelUp()
     this.applyLevelBonus()
-
   }
 
   public setHealth(health: number): void {
@@ -80,13 +83,18 @@ abstract class Character {
     return this.health > 0
   }
 
-  public takeDamage(amount: number): number {
-    const damageAfterDefense = Math.max(amount - this.stats.defense, 0)
-    this.health -= damageAfterDefense
+  public takeDamage(amount: number, isPiercing: boolean): number {
+    let damageTaken = amount
+    if (isPiercing) {
+      this.health -= damageTaken
+    } else {
+      damageTaken = Math.max(amount - Math.floor(this.stats.defense), 0)
+      this.health -= damageTaken
+    }
     if (this.health < 0) {
       this.health = 0
     }
-    return damageAfterDefense
+    return damageTaken
   }
 
   protected rollDamage(): number {
@@ -97,21 +105,24 @@ abstract class Character {
   }
 
   protected isCriticalStrike(): boolean {
-    return Math.random() < this.stats.criticalStrikeChance
+    return Math.random() * 100 < this.stats.criticalStrikeChance
   }
 
-  public calculateDamage(): number {
+  protected isPiercingStrike(): boolean {
+    return false
+  }
+  
+  public calculateDamage(isCrit: boolean): number {
     const randomDamage = this.rollDamage()
-    const damage = this.isCriticalStrike()
-      ? randomDamage * (this.stats.criticalStrikePercent / 100)
-      : randomDamage
+    const damage = isCrit ? randomDamage * (this.stats.criticalStrikePercent / 100) : randomDamage
     return damage
   }
 
-  public attack(target: Character): number {
-    const damage = this.calculateDamage()
-    target.takeDamage(damage)
-    return damage
+  public attack(target: Character): { damage: number; isCrit: boolean } {
+    const isCrit = this.isCriticalStrike()
+    const damage = this.calculateDamage(isCrit)
+    target.takeDamage(damage, this.isPiercingStrike())
+    return { damage, isCrit }
   }
 
   public registerKill(target: Character): void {
