@@ -20,6 +20,7 @@ export default defineComponent({
     return {
       pokemon: null as IPokemon|null,
       isHover: Boolean(false),
+      shinyClick : Boolean (false),
     }
   },
   methods: {
@@ -70,13 +71,14 @@ export default defineComponent({
 
     <div class="row">
       <div class="col-md-6 col-12">
-        <img class="img-fluid mx-auto"
+        <img class="img-fluid mx-auto d-block"
              @mouseenter="isHover = true"
              @mouseleave="isHover = false"
-             :src="isHover
+             :src="isHover || shinyClick
              ? pokemon.sprites.other['official-artwork'].front_shiny
              : pokemon.sprites.other['official-artwork'].front_default"
         />
+        <button class="btn" @click="shinyClick = !shinyClick">Chromatique</button>
       </div>
       <div class="col-md-6 col-12">
         <div class="d-flex gap-2">

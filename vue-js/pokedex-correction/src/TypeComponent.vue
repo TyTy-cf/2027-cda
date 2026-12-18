@@ -21,10 +21,13 @@ fetchUrl<IType>(url)
 
 <template>
 
-<img  v-if="refType"
-      :src="refType.sprites['generation-ix'].champions.name_icon"
+  <div v-if="refType">
+
+<img  :src="refType.sprites['generation-ix'].champions.name_icon"
       :alt="refType.name"
 >
+  <p :title="refType.name">{{refType.name}}</p>
+    </div>
 
 </template>
 

@@ -6,4 +6,5 @@ export interface IPokemonSpecies extends IApi {
     is_default: boolean;
     pokemon: IResource;
   }>
+  egg_groups: IResource[];
 }
