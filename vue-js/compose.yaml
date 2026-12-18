@@ -1,11 +1,11 @@
 services:
-  node:
-    image: node:24
-    working_dir: /home/node/app
-    user: root
-    volumes:
-      - ./:/home/node/app
-    stdin_open: true
-    ports:
-      - "5173:5173"
-    tty: true
+    node:
+        image: node:24
+        working_dir: /home/node/app
+        user: "1000:1000"
+        volumes:
+            - ./:/home/node/app
+        stdin_open: true
+        ports:
+            - "5173:5173"
+        tty: true
