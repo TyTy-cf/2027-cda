@@ -15,6 +15,11 @@ export default defineComponent({
       required: true,
     },
   },
+  emits: {
+    'selected-pokemon-details': (pokemonId: number) => {
+      return pokemonId > 0
+    },
+  },
   data() {
     return {
       species: [] as IResource[],
@@ -87,6 +92,7 @@ export default defineComponent({
 
 <template>
   <div>
+    <p>{{ displayedSpecies.length }} pokemon</p>
     <div v-if="loading" class="loader" role="status">
       <span class="visually-hidden">Chargement des Pokémon…</span>
       <img class="capture-ball" src="./assets/capture-ball.svg" width="88" height="88" alt="" />
@@ -100,7 +106,6 @@ export default defineComponent({
           class="form-control"
           v-model="searchTerm"
           placeholder="Nom ou numéro du Pokémon"
-          aria-label="Nom ou numéro du Pokémon"
         />
       </form>
       <button
@@ -119,6 +124,7 @@ export default defineComponent({
         <PokemonCard
           :species="singleSpecies"
           @toggle-pokemon="togglePokemon"
+          @selected-pokemon-details="$emit('selected-pokemon-details', $event)"
           :is-selected="isInTeam(singleSpecies)"
         />
       </div>

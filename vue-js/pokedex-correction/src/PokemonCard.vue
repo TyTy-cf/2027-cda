@@ -11,6 +11,9 @@ export default defineComponent({
     'toggle-pokemon': (pokemon: IPokemon) => {
       return pokemon != null
     },
+    'selected-pokemon-details': (pokemonId: number) => {
+      return pokemonId > 0
+    },
   },
   props: {
     species: {
@@ -67,6 +70,9 @@ export default defineComponent({
 
       this.$emit('toggle-pokemon', this.pokemon)
     },
+    selectedPokemonForDetails(pokemonId: number) {
+      this.$emit('selected-pokemon-details', pokemonId)
+    },
   },
 })
 </script>
@@ -78,7 +84,7 @@ export default defineComponent({
   >
     <button
       type="button"
-      class="btn p-0 h-100 w-100 position-relative"
+      class="btn p-0 w-100 position-relative"
       :disabled="!pokemon"
       :aria-pressed="isSelected"
       @click="toggleSelected"
@@ -102,11 +108,17 @@ export default defineComponent({
           @mouseleave="isHovered = false"
           loading="lazy"
         />
-        <div class="card-body pt-0">
-          <small class="text-body-secondary">#{{ pokemon.id.toString().padStart(3, '0') }}</small>
-          <h2 class="h5 mb-0 text-capitalize text-clamp fw-bold">{{ pokemon.name }}</h2>
-        </div>
       </template>
     </button>
+    <div v-if="pokemon" class="card-body pt-0">
+      <small class="text-body-secondary">#{{ pokemon.id.toString().padStart(3, '0') }}</small>
+      <button
+        type="button"
+        class="btn btn-link p-0 text-decoration-none text-reset"
+        @click="selectedPokemonForDetails(pokemon.id)"
+      >
+        <span class="d-block h5 mb-0 text-capitalize text-clamp fw-bold">{{ pokemon.name }}</span>
+      </button>
+    </div>
   </article>
 </template>

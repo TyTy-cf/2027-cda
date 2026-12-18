@@ -10,7 +10,7 @@ export interface IPokemon extends IApi {
   weight: number
   species: IResource
   stats: IStats[]
-  type: Array<{
+  types: Array<{
     slot: number
     type: IResource
   }>
