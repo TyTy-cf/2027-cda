@@ -1,36 +1,43 @@
-<script setup lang="ts">  
-
+<script setup lang="ts">
 
 import {ref} from "vue";
-import { fetchUrl } from "@/services/utils.ts";
-import type { IAbility } from "@/interfaces/IAbility";
+import {capitalize, fetchUrl} from "@/services/utils.ts";
+import type {IAbility} from "@/interfaces/IAbility.ts";
 
-const { url } = defineProps<{
+const { url, isHidden } = defineProps<{
   url: string;
+  isHidden: boolean
 }>();
 
-const ability = ref<IAbility | null>(null);
+const refAbility = ref<IAbility>();
 
-fetchUrl<IAbility>(url).then((result: IAbility) => {
-  ability.value = result;
-});
-
+fetchUrl<IAbility>(url)
+  .then((ability: IAbility) => {
+    if (ability.id) {
+      refAbility.value = ability;
+    }
+  });
 
 </script>
 
 <template>
 
-  <p v-if="ability">{{ ability.name }}</p>
+  <div class="card" v-if="refAbility">
+    <div class="card-header">
+      <p class="fw-bold m-0">
+        {{ capitalize(refAbility.name) }}
+        <span v-if="isHidden" class="fst-italic fw-light">Talent caché</span>
+      </p>
+    </div>
+    <div class="card-body">
+      <p class="text-muted">
+        {{ refAbility.effect_entries[0]?.effect }}
+      </p>
+    </div>
+  </div>
 
 </template>
 
 <style scoped>
 
-img {
-    margin: 0.5rem;
-}
-
-p {
-    margin: 0.5rem 0;
-}
 </style>
