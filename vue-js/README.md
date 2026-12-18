@@ -236,10 +236,10 @@ Calcul des dégâts d'une attaque :
 
 | Classe    | `lifePoint` | `attackMin` | `attackMax` | `defense` | `criticalStrikeChance` | `criticalStrikePercent` |
 | --------- | ----------- | ----------- | ----------- | --------- | ---------------------- | ----------------------- |
-| `Warrior` | 130         | 12          | 18          | 7         | 10                     | 150                     |
-| `Mage`    | 80          | 22          | 32          | 2         | 10                     | 150                     |
-| `Rogue`   | 90          | 14          | 20          | 4         | 35                     | 200                     |
-| `Paladin` | 115         | 11          | 17          | 6         | 10                     | 150                     |
+| `Warrior` | 130         | 12          | 18          | 7         | 6                     | 150                     |
+| `Mage`    | 80          | 24          | 32          | 2         | 10                     | 150                     |
+| `Rogue`   | 90          | 14          | 20          | 4         | 20                     | 200                     |
+| `Paladin` | 115         | 11          | 17          | 6         | 6                     | 150                     |
 
 - **Warrior** : beaucoup de points de vie et la meilleure défense
 - **Mage** : les plus gros dégâts, mais peu de points de vie et presque pas de défense
@@ -289,14 +289,25 @@ Créer les **quatre** classes qui héritent de `Character`, chacune avec ses sta
 
 - `Warrior` : son bonus de niveau porte surtout sur les points de vie et la défense
 - `Mage` : `attack()` a une chance de lancer un sort qui ignore la défense de la cible ; on part sur une chance de 3% par niveau du personnage
-- `Rogue` : critiques à ×2 (`criticalStrikePercent` à 200) ; son bonus de niveau augmente sa chance de critique
-- `Paladin` : `takeDamage()` réduit les dégâts subis grâce à un bouclier, et il se soigne un peu à chaque kill (redéfinition de `registerKill()` en appelant `super`)
+- `Rogue` : critiques à ×2 (`criticalStrikePercent` à 200) ; il gagne 1% de critical chance en montant de niveau
+- `Paladin` : `takeDamage()` : pourcentage de 3% par niveau de réduire les dégâts de 1 point par niveau du paladin, et il se soigne un peu à chaque kill (redéfinition de `registerKill()` en appelant `super`) de 15% de sa vie totale
 
 Contraintes :
 
 - Utiliser `super` dans les constructeurs et dans au moins une méthode redéfinie
 - Ajouter un getter abstrait `className` (ou équivalent) pour afficher le nom de la classe dans l'interface
 - Aucune condition du type `if (character instanceof Mage)` dans le code du combat : c'est le **polymorphisme** qui fait le travail
+
+
+- Lors de la montée de niveau :
+
+| Classe    | `lifePoint` | `attackMin` | `attackMax` | `defense` | `criticalStrikeChance` |
+| --------- | ----------- | ----------- | ----------- | --------- | ---------------------- | 
+| `Warrior` | +20         | +2          | +2          | +1 (tous les 2 niveaux)      | +0.5 par niveau                     |
+| `Mage`    | +8         | +4          | +4        | +1 (tous les 4 niveaux)        | +1 par niveau                     |
+| `Rogue`   | +10          | +3          | +3          | +1 (tous les 3 niveaux)       | +1 par niveau                       |
+| `Paladin` | +16         | +2          | +2          | +1 (tous les 2 niveaux)         | +0.5 par niveau                      |
+
 
 ### B.4 Générer les participants
 
@@ -327,13 +338,7 @@ Contraintes :
 - Afficher un classement final : ordre d'élimination inversé (le vainqueur en premier), avec niveau et kills de chacun
 - Un bouton « Nouvelle partie » régénère 20 participants et remet tout à zéro
 
-### B.7 Passage en Composition API
-
-- Réécrire `ArenaView` en **Composition API** (`<script setup>`)
-- Extraire la logique de la partie (participants, tour suivant, journal, vainqueur) dans un **composable** `useBattleRoyale`
-- Le composant ne doit plus contenir que l'affichage et l'appel au composable
-
-### B.8 Pour aller plus loin
+### B.7 Pour aller plus loin
 
 - Ajouter un mode « Lecture automatique » qui joue un tour toutes les secondes, avec un bouton pause
 - Permettre de choisir le nombre de participants (de 2 à 50) avant la partie
