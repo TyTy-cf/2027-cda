@@ -3,10 +3,12 @@ import {defineComponent} from 'vue'
 import type {IPokemon} from "@/interfaces/IPokemon.ts";
 import {capitalize, fetchUrl, formatId} from "@/services/utils.ts";
 import PokeballSpinner from "@/PokeballSpinner.vue";
+import TypeComponent from "@/TypeComponent.vue";
+import AbilityComponent from "@/AbilityComponent.vue";
 
 export default defineComponent({
   name: "PokemonDetail",
-  components: {PokeballSpinner},
+  components: {AbilityComponent, TypeComponent, PokeballSpinner},
   emits: ['resetPokemon'],
   props: {
     url: {
@@ -68,7 +70,7 @@ export default defineComponent({
 
     <div class="row">
       <div class="col-md-6 col-12">
-        <img class="img-fluid"
+        <img class="img-fluid mx-auto"
              @mouseenter="isHover = true"
              @mouseleave="isHover = false"
              :src="isHover
@@ -77,7 +79,13 @@ export default defineComponent({
         />
       </div>
       <div class="col-md-6 col-12">
-        <table class="table table-striped table-borderless text-center">
+        <div class="d-flex gap-2">
+          <TypeComponent v-for="type in pokemon.types"
+                         :url="type.type.url"
+                         :key="type.type.name"
+          ></TypeComponent>
+        </div>
+        <table class="mt-4 table table-striped table-borderless text-center">
           <thead>
             <tr>
               <td>HP</td>
@@ -99,6 +107,12 @@ export default defineComponent({
             </tr>
           </tbody>
         </table>
+        <AbilityComponent v-for="ability in pokemon.abilities"
+                        :is-hidden="ability.is_hidden"
+                        :url="ability.ability.url"
+                        :key="ability.ability.name"
+                          class="mt-2"
+        ></AbilityComponent>
       </div>
     </div>
   </div>
